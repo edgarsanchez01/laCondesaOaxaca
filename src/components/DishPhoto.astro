@@ -5,17 +5,18 @@ import { copy, type Locale } from '../lib/i18n';
 interface Props {
   productId: string;
   locale: Locale;
-  placement: 'hero' | 'featured' | 'catalog' | 'detail';
+  placement: 'hero' | 'featured' | 'catalog' | 'detail' | 'about';
 }
 
 const { productId, locale, placement } = Astro.props;
 const photo = dishPhotos[productId];
 const hero = placement === 'hero';
 const sizes = {
-  hero: '(min-width: 80rem) 724px, (min-width: 48rem) 58vw, 100vw',
-  featured: '(min-width: 48rem) 36vw, 112px',
-  catalog: '88px',
+  hero: '(min-width: 80rem) 640px, (min-width: 48rem) 48vw, 100vw',
+  featured: '112px',
+  catalog: '96px',
   detail: '(min-width: 42rem) 640px, 100vw',
+  about: '(min-width: 84rem) 616px, (min-width: 48rem) 46vw, 92vw',
 };
 ---
 
@@ -31,6 +32,11 @@ const sizes = {
       loading={hero ? 'eager' : 'lazy'}
       fetchpriority={hero ? 'high' : undefined}
     />
-    <figcaption>{copy[locale].illustrativePhoto}<span> · © {photo.author}</span></figcaption>
+    {placement === 'about' ? (
+      <figcaption>
+        {copy[locale].illustrativePhoto} · <a href={photo.source}>© {photo.author}</a>
+        · <a href={`https://creativecommons.org/licenses/by-sa/${photo.license}/`}>CC BY-SA {photo.license}</a>
+      </figcaption>
+    ) : <figcaption>{copy[locale].illustrativePhoto}<span> · © {photo.author}</span></figcaption>}
   </figure>
 )}

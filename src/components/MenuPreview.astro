@@ -1,7 +1,7 @@
 ---
 import { Search, X } from '@lucide/astro';
 import { menu } from '../lib/data';
-import { copy, orderCopy, type Locale } from '../lib/i18n';
+import { copy, type Locale } from '../lib/i18n';
 import MenuItem from './MenuItem.astro';
 import ProductDetail from './ProductDetail.astro';
 import '../styles/menu.css';
@@ -14,12 +14,11 @@ const SectionTitle = standalone ? 'h2' : 'h3';
 const CategoryTitle = standalone ? 'h3' : 'h4';
 ---
 
-<section class:list={['page-shell', 'menu-preview', { 'menu-standalone': standalone }]} aria-labelledby="menu">
+<section class="page-shell menu-preview" aria-labelledby="menu">
   <header class="menu-intro">
     <div>
       <Title class="menu-title" id="menu" tabindex="-1">{standalone ? t.menu : t.browse}</Title>
       <p class="menu-note">{t.menuNote}</p>
-      <noscript><p class="menu-note">{orderCopy[locale].requiresJS}</p></noscript>
     </div>
     <div class="menu-search" role="search" aria-label={t.search} data-menu-search hidden>
       <label for="menu-query" class="sr-only">{t.search}</label>
@@ -47,7 +46,6 @@ const CategoryTitle = standalone ? 'h3' : 'h4';
     data-one={t.oneResult}
     data-many={t.results}
   ></p>
-  <p class="sr-only" role="status" data-menu-cart-status></p>
   <section aria-labelledby="featured-title" class="featured-section" data-menu-featured>
     <SectionTitle id="featured-title">{t.featured}</SectionTitle>
     <ul class="featured-grid" role="list">
@@ -76,11 +74,6 @@ const CategoryTitle = standalone ? 'h3' : 'h4';
 </section>
 
 <script>
-  import { cart } from '../lib/browser-cart';
-  import { maxQuantity } from '../lib/cart';
-  import { itemCount } from '../lib/cart-summary';
-  import { formatPrice } from '../lib/data';
-  import { orderCopy } from '../lib/i18n';
   import { matchesMenuSearch, menuSearchTerms, normalizeMenuText } from '../lib/menu-search';
 
   const search = document.querySelector<HTMLElement>('[data-menu-search]');
@@ -90,60 +83,6 @@ const CategoryTitle = standalone ? 'h3' : 'h4';
   const featured = document.querySelector<HTMLElement>('[data-menu-featured]');
   const catalog = document.querySelector<HTMLElement>('[data-menu-categories]');
   const categoryNav = document.querySelector<HTMLElement>('[data-category-nav]');
-  const locale = document.documentElement.lang === 'es' ? 'es' : 'en';
-  const order = orderCopy[locale];
-  const cartStatus = document.querySelector<HTMLElement>('[data-menu-cart-status]');
-  const quickOrders = Array.from(document.querySelectorAll<HTMLElement>('[data-quick-order]'), (root) => ({
-    root,
-    id: root.dataset.quickOrder!,
-    add: root.querySelector<HTMLButtonElement>('[data-quick-action="add"]')!,
-    increase: root.querySelector<HTMLButtonElement>('[data-quick-action="increase"]')!,
-    decrease: root.querySelector<HTMLButtonElement>('[data-quick-action="decrease"]')!,
-    stepper: root.querySelector<HTMLElement>('[data-quick-stepper]')!,
-    quantity: root.querySelector<HTMLElement>('[data-quick-quantity]')!,
-  }));
-
-  function renderQuickOrders() {
-    const lines = new Map(cart.snapshot.lines.map((line) => [line.key, line.quantity]));
-    for (const { root, id, add, increase, decrease, stepper, quantity } of quickOrders) {
-      const count = lines.get(id) ?? 0;
-      const focused = document.activeElement;
-      add.hidden = count > 0;
-      stepper.hidden = count === 0;
-      increase.disabled = count >= maxQuantity;
-      quantity.textContent = String(count);
-      root.hidden = false;
-      if (count && (focused === add || (focused === increase && increase.disabled))) {
-        (increase.disabled ? decrease : increase).focus({ preventScroll: true });
-      } else if (count === 0 && stepper.contains(focused)) {
-        add.focus({ preventScroll: true });
-      }
-    }
-  }
-
-  for (const { id, add, increase, decrease } of quickOrders) {
-    function announce() {
-      if (!cartStatus) return;
-      const { count, subtotalCents } = cart.snapshot;
-      cartStatus.textContent = order.updated.replace('{items}', itemCount(count, locale))
-        .replace('{subtotal}', formatPrice(subtotalCents, locale));
-    }
-    function addOne() {
-      cart.add(id, 1);
-      announce();
-    }
-    add.addEventListener('click', addOne);
-    increase.addEventListener('click', addOne);
-    decrease.addEventListener('click', () => {
-      cart.refresh();
-      const line = cart.snapshot.lines.find(({ key }) => key === id);
-      if (line?.quantity === 1) cart.remove(id);
-      else if (line) cart.adjustQuantity(id, -1);
-      announce();
-    });
-  }
-  cart.subscribe(renderQuickOrders);
-  renderQuickOrders();
   const groups = Array.from(catalog?.querySelectorAll<HTMLElement>('[data-category]') ?? [], (section) => ({
     section,
     items: Array.from(section.querySelectorAll<HTMLElement>('[data-search-text]'), (entry) => ({
@@ -224,11 +163,11 @@ const CategoryTitle = standalone ? 'h3' : 'h4';
         opener = button;
         productContent.replaceChildren(template.content.cloneNode(true));
         dialog.showModal();
-        dialog.querySelector('[data-product-scroll]')?.scrollTo(0, 0);
       });
       button.hidden = false;
     }
 
+    dialog.querySelector('[data-close-product]')?.addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
       opener?.focus({ preventScroll: true });
     });

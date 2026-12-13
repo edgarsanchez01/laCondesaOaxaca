@@ -1,13 +1,17 @@
 ---
-import { ArrowDown, Store, Truck } from '@lucide/astro';
+import { ArrowDown, ArrowUpRight, Phone } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MenuPreview from './MenuPreview.astro';
 import DishPhoto from './DishPhoto.astro';
 import { copy, type Locale } from '../lib/i18n';
+import { site } from '../lib/data';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
+const { business } = site;
+const location = `${business.city}, ${business.region} ${business.postalCode}`;
+const query = encodeURIComponent(`${business.name}, ${business.street}, ${location}`);
 ---
 
 <BaseLayout {locale}>
@@ -17,21 +21,47 @@ const t = copy[locale];
         <div class="hero-body">
           <h1 id="home-title">{t.titleTop}<br /><span>{t.titleBottom}</span></h1>
           <p>{t.intro}</p>
-          <a class="action" href="#menu">{t.order} <ArrowDown size={17} stroke-width={1.8} aria-hidden="true" /></a>
+          <a class="action" href="#menu">{t.exploreMenu} <ArrowDown size={17} stroke-width={1.8} aria-hidden="true" /></a>
         </div>
         <DishPhoto productId="traditional-tlayuda" {locale} placement="hero" />
       </section>
-      <ul class="service-strip" role="list">
-        <li class="service-mode">
-          <Truck size={24} stroke-width={1.6} aria-hidden="true" />
-          <div><strong>{t.delivery}</strong><span>{t.deliveryDetail}</span></div>
-        </li>
-        <li class="service-mode">
-          <Store size={22} stroke-width={1.6} aria-hidden="true" />
-          <div><strong>{t.pickup}</strong><span>{t.pickupDetail}</span></div>
-        </li>
-      </ul>
     </div>
     <MenuPreview {locale} />
+    <div class="page-shell restaurant-info">
+      <section class="restaurant-about" aria-labelledby="about">
+        <div class="about-copy">
+          <h2 id="about" tabindex="-1">{t.aboutTitle}</h2>
+          <p class="about-lead">{t.aboutLead}</p>
+          <p>{t.aboutText}</p>
+        </div>
+        <DishPhoto productId="mole-negro" {locale} placement="about" />
+      </section>
+      <section class="visit" aria-labelledby="visit">
+        <div class="visit-contact">
+          <h2 id="visit" tabindex="-1">{t.visitTitle}</h2>
+          <address>
+            <strong>{business.street}</strong>
+            <span>{location}</span>
+            <span class="visit-phone" id="visit-phone">{business.phoneDisplay}</span>
+          </address>
+          <div class="visit-actions">
+            <a class="action" href={`https://www.google.com/maps/search/?api=1&query=${query}`}>
+              {t.directions} <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+            <a class="action visit-call" href={`tel:${business.phone}`} aria-describedby="visit-phone">
+              <Phone size={16} aria-hidden="true" /> {t.call}
+            </a>
+          </div>
+        </div>
+        <iframe
+          class="visit-map"
+          src={`https://www.google.com/maps?q=${query}&hl=${locale}&output=embed`}
+          title={t.mapTitle}
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      </section>
+    </div>
   </main>
 </BaseLayout>

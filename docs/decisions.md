@@ -1,5 +1,17 @@
 # Decisiones y estado — La Condesa de Oaxaca V1
 
+## B5 · Menu First (vigente)
+
+Según la información comercial recibida, La Condesa de Oaxaca **no ofrece servicio a domicilio**. La V1 es un sitio informativo: la carta bilingüe tiene prioridad; Sobre La Condesa y Visítanos complementan la portada con información corroborada. El teléfono se presenta para consultas. Los precios históricos son muestras y los importes vigentes y la disponibilidad quedan por confirmar.
+
+B5 sustituye las decisiones anteriores sobre Ordering First, modalidades, personalización, carrito, revisión y WhatsApp. Se retiran esas funciones, su configuración y sus rutas del sitio activo. `archive/b4.1-ordering` conserva la versión anterior en Git. Siguen vigentes el alcance local no indexable, Astro SSG, la identidad visual, inglés por defecto y español secundario.
+
+Pendientes de revisión humana: aceptación visual y de textos, carta vigente, disponibilidad y permisos de marca e imágenes. La publicación se autoriza por separado.
+
+## Registro histórico · B0
+
+Las decisiones y pendientes de pedidos de este bloque quedaron sustituidos por B5.
+
 **2026-12-11 · B0 documentado.** Objetivo comercial: demo presencial personalizada, propuesta de **USD 500** y una semana objetivo de desarrollo. B1 está pendiente de autorización; este bloque termina con investigación, dirección artística y documentación.
 
 ## Aprobado en el brief

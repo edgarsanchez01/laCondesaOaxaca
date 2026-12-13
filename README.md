@@ -1,6 +1,6 @@
 # La Condesa de Oaxaca V1
 
-Demo local de La Condesa de Oaxaca en Long Beach. B2 ofrece una portada comercial y una carta bilingüe con búsqueda, categorías y detalle de platillos. El sitio no acepta pedidos.
+Demo comercial no oficial, local y no indexable, de La Condesa de Oaxaca en Long Beach. B5 prioriza la carta digital bilingüe: 18 platillos en cinco categorías, búsqueda y fichas de detalle, con catálogo consultable sin JavaScript. La portada incluye información sobre el restaurante, ubicación y teléfono de contacto. Según la información comercial recibida, el restaurante no ofrece servicio a domicilio.
 
 ## Inicio local
 
@@ -20,8 +20,10 @@ npm run build
 npm run preview
 ```
 
-`preview` sirve el build estático local; `dist/` no se versiona. Para las pruebas de navegador, instalar Chromium con `npx playwright install chromium --only-shell` y ejecutar `npx playwright test` con el puerto 4321 libre.
+`preview` sirve el build estático local; `dist/` no se versiona. Para las pruebas de navegador, instalar Chromium con `npx playwright install chromium --only-shell` y, después del build y con el puerto 4321 libre, ejecutar `npx playwright test tests/e2e/menu.spec.ts`. Playwright inicia su propia vista previa.
 
-- [Especificación B1 y B2](docs/specification.md)
+Los precios históricos están identificados como muestras y los importes desconocidos quedan por confirmar. El alcance activo es exclusivamente informativo. El flujo anterior de pedidos se conserva en `archive/b4.1-ordering`.
+
+- [Especificación B5](docs/specification.md)
 - [Estado y pendientes](docs/progress.md)
-- [Decisiones de producto de B0](docs/decisions.md)
+- [Decisiones de producto e historial](docs/decisions.md)

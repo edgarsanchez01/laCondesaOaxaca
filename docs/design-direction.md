@@ -1,4 +1,17 @@
-# Dirección de diseño B0 — Herencia oaxaqueña, Ordering First
+# Dirección de diseño — Herencia oaxaqueña
+
+## B5 · Menu First (vigente)
+
+Una carta editorial para explorar la cocina oaxaqueña de La Condesa en Long Beach. La portada conserva la apertura Forest con fotografía ilustrativa de tlayuda y la acorta para que la carta entre en escena desde la primera pantalla. Secuencia: identidad y navegación, «Explore our menu / Explora nuestro menú», carta, Sobre La Condesa, Visítanos y pie con la identificación de demo y los créditos.
+
+- La cabecera mantiene Menu, About, Visit y el idioma visible a 320 px. Las secciones About y Visit viven en la portada de cada idioma; el CTA enfoca el encabezado de la carta. La página dedicada y la portada comparten destacados, búsqueda y categorías.
+- Los destacados usan superficies Cream y Forest, con filete Gold. El catálogo se lee como carta impresa: divisores finos, nombres en Cormorant Garamond, glosas y precios en DM Sans, miniaturas ilustrativas donde existen y detalle secundario. El diálogo presenta foto, glosa y precio con cierre por teclado y retorno de foco.
+- Cream `#F7F1E5`, Burgundy `#8C2F39`, Forest `#263D32`, Gold `#C28B49` y Charcoal `#29241F` se mantienen. Se conserva el criterio de foco visible y contraste del sistema original.
+- La visita ofrece indicaciones, llamada para información y un mapa interactivo de carga diferida. El pie reúne identidad, navegación y contacto, y conserva el aviso de demo comercial no oficial y los créditos en ambos idiomas. Las redes solo aparecen cuando su perfil es atribuible al restaurante.
+
+## Registro histórico · B0 — Ordering First
+
+Las propuestas de modalidad, compra y revisión de este bloque quedaron sustituidas por B5. Se conservan como contexto histórico junto con los criterios visuales originales.
 
 ## Experiencia propuesta
 

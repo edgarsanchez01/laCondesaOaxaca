@@ -1,12 +1,13 @@
 ---
-import { ShoppingBag } from '@lucide/astro';
-import { copy, homePaths, menuPaths, orderCopy, surfacePaths, type Locale, type Surface } from '../lib/i18n';
+import { Menu, X } from '@lucide/astro';
+import { copy, homePaths, menuPaths, surfacePaths, type Locale, type Surface } from '../lib/i18n';
 
 interface Props { locale: Locale; surface: Surface }
 const { locale, surface } = Astro.props;
 const t = copy[locale];
 const alternate = locale === 'en' ? 'es' : 'en';
 const paths = surfacePaths[surface];
+const languageName = alternate === 'es' ? 'Español' : 'English';
 ---
 
 <header class="site-header">
@@ -15,17 +16,51 @@ const paths = surfacePaths[surface];
       <span>La Condesa</span>
       <small>de Oaxaca</small>
     </a>
-    <nav class="site-nav" aria-label={t.mainNav}>
-      <a class="menu-link" href={menuPaths[locale]} aria-current={surface === 'menu' ? 'page' : undefined}>{t.menu}</a>
-      <a class="visit-link" href="#visit">{t.visit}</a>
-      <a class="language-link" href={paths[alternate]} lang={alternate} hreflang={alternate}>
-        {alternate === 'es' ? 'Español' : 'English'}
+    <div class="mobile-header-controls" hidden>
+      <a class="mobile-language-link" href={paths[alternate]} lang={alternate} hreflang={alternate} aria-label={languageName}>
+        {alternate.toUpperCase()}
       </a>
-      <button class="header-cart" type="button" aria-haspopup="dialog" aria-controls="cart-dialog"
-        aria-label={orderCopy[locale].viewCart} data-open-cart hidden>
-        <ShoppingBag size={18} aria-hidden="true" />
-        <span data-cart-count aria-hidden="true">0</span>
+      <button class="mobile-menu-toggle" type="button" aria-label={t.mainNav} aria-controls="site-navigation" aria-expanded="false">
+        <Menu class="menu-open-icon" size={22} aria-hidden="true" />
+        <X class="menu-close-icon" size={22} aria-hidden="true" />
       </button>
+    </div>
+    <nav class="site-nav" id="site-navigation" aria-label={t.mainNav}>
+      <a class="menu-link" href={menuPaths[locale]} aria-current={surface === 'menu' ? 'page' : undefined}>{t.menu}</a>
+      <a href={surface === 'home' ? '#about' : `${homePaths[locale]}#about`}>{t.about}</a>
+      <a href={surface === 'home' ? '#visit' : `${homePaths[locale]}#visit`}>{t.visit}</a>
+      <a class="language-link" href={paths[alternate]} lang={alternate} hreflang={alternate}>
+        {languageName}
+      </a>
     </nav>
   </div>
 </header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const controls = header?.querySelector<HTMLElement>('.mobile-header-controls');
+  const toggle = controls?.querySelector<HTMLButtonElement>('.mobile-menu-toggle');
+  const nav = header?.querySelector('#site-navigation');
+
+  if (header && controls && toggle && nav) {
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const closeMenu = () => toggle.setAttribute('aria-expanded', 'false');
+
+    toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(!isOpen())));
+    nav.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) closeMenu();
+    });
+    header.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      event.preventDefault();
+      closeMenu();
+      toggle.focus();
+    });
+    document.addEventListener('focusin', (event) => {
+      if (isOpen() && event.target instanceof Node && !header.contains(event.target)) closeMenu();
+    });
+    window.matchMedia('(width < 37.5rem)').addEventListener('change', closeMenu);
+
+    controls.hidden = false;
+  }
+</script>

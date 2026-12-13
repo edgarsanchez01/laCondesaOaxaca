@@ -37,3 +37,14 @@
 - [x] `npm run check` sin diagnósticos, build estático de seis rutas, 11 pruebas unitarias focalizadas y 20 casos Playwright de carta y pedido en Chromium. La apertura automatizada de WhatsApp se interceptó con un destinatario ficticio. Checkout comprobado de 320 a 1366 px sin desborde ni acciones cubiertas. El destinatario autorizado está ausente de los archivos versionables.
 
 **B4.1 implementado y verificado localmente el 2026-12-12.** Pendiente de prueba manual en WhatsApp. El build de pruebas no se publica; número oficial y condiciones comerciales siguen por confirmar.
+
+## B5 — Menu First
+
+Según la información comercial recibida, el restaurante no ofrece servicio a domicilio. B5 sustituye Ordering First por una web informativa local y no indexable. Los pendientes de pedidos del historial dejan de aplicar; `archive/b4.1-ordering` conserva B4.1.
+
+- [x] Portada compacta con carta prioritaria y secciones Sobre La Condesa y Visítanos. Las cuatro rutas EN/ES comparten los 18 platillos, cinco categorías, búsqueda, detalles y créditos.
+- [x] Retiro del flujo de pedidos, sus rutas y configuración. Dirección y teléfono corroborados se muestran para visita y consultas.
+- [x] `npm run check` sin diagnósticos, Vitest 15/15, build de cuatro rutas y Playwright 12/12 sobre la vista previa estática. Verificados 320, 390 y 1366 px, teclado, idioma, búsqueda, categorías y carta sin JavaScript. Revisión visual de portada y carta en escritorio y móvil; auditoría de enlaces, créditos, licencias y ausencia de artefactos de pedidos en el build.
+- Pendiente de revisión humana: aceptación visual y de textos, precios y disponibilidad actuales y permisos para fotos propias antes de una eventual publicación.
+
+**B5 implementado y verificado localmente el 2026-12-13.**

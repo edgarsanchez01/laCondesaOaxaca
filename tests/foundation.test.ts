@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import rawCatalog from '../src/data/catalog.json';
 import rawCategories from '../src/data/categories.json';
 import rawConfig from '../src/data/site.json';
-import { catalogSchema, demoConfigSchema } from '../src/lib/schemas';
+import { catalogSchema, siteSchema } from '../src/lib/schemas';
 import { menu } from '../src/lib/data';
-import { copy, homePaths } from '../src/lib/i18n';
+import { copy, surfacePaths } from '../src/lib/i18n';
 
 function checkFirstProduct(patch: object) {
   const [first, ...rest] = rawCatalog;
@@ -16,6 +16,7 @@ function checkFirstProduct(patch: object) {
 
 describe('bilingual demo catalog', () => {
   it('includes 18 distinct candidates and the approved featured dishes', () => {
+    expect(menu.categories).toHaveLength(5);
     expect(menu.products).toHaveLength(18);
     expect(new Set(menu.products.map(({ id }) => id)).size).toBe(18);
     expect(menu.products.filter(({ featured }) => featured).map(({ id }) => id))
@@ -54,47 +55,25 @@ describe('bilingual demo catalog', () => {
     }).success).toBe(false);
   });
 
-  it('only accepts explicit illustrative modifiers with valid limits and unique options', () => {
-    const option = { id: 'sample-a', label: { en: 'Sample A', es: 'Muestra A' }, deltaCents: 0 };
-    const group = {
-      id: 'sample-group', label: { en: 'Sample selection', es: 'Selección de muestra' },
-      status: 'demo', min: 1, max: 1, options: [option],
-    };
-    expect(checkFirstProduct({ modifiers: [group] }).success).toBe(true);
-    expect(checkFirstProduct({ modifiers: [{ ...group, status: 'confirmed' }] }).success).toBe(false);
-    expect(checkFirstProduct({ modifiers: [{ ...group, min: 2 }] }).success).toBe(false);
-    expect(checkFirstProduct({ modifiers: [{ ...group, max: 2 }] }).success).toBe(false);
-    expect(checkFirstProduct({ modifiers: [{ ...group, options: [option, option] }] }).success)
-      .toBe(false);
-  });
-
-  it('provides a complete dictionary for each implemented home route', () => {
-    expect(homePaths).toEqual({ en: '/', es: '/es/' });
+  it('provides a complete dictionary and equivalent routes in both languages', () => {
+    expect(surfacePaths).toEqual({ home: { en: '/', es: '/es/' }, menu: { en: '/menu/', es: '/es/menu/' } });
     expect(Object.keys(copy.es).sort()).toEqual(Object.keys(copy.en).sort());
     expect([...Object.values(copy.en), ...Object.values(copy.es)].every((value) => value.trim()))
       .toBe(true);
   });
 });
 
-describe('safe demo configuration', () => {
-  it('accepts the local demo settings', () => {
-    expect(demoConfigSchema.safeParse(rawConfig).success).toBe(true);
+describe('informational site configuration', () => {
+  it('accepts the local site settings', () => {
+    expect(siteSchema.safeParse(rawConfig).success).toBe(true);
   });
 
-  it.each(['whatsappEnabled', 'orderingEnabled', 'collectPersonalData', 'indexable'] as const)(
-    'rejects enabling %s',
-    (key) => {
-      expect(demoConfigSchema.safeParse({ ...rawConfig, [key]: true }).success).toBe(false);
-    },
-  );
+  it('rejects enabling indexing', () => {
+    expect(siteSchema.safeParse({ ...rawConfig, indexable: true }).success).toBe(false);
+  });
 
-  it('rejects fixed delivery and prevents injecting a WhatsApp destination or hours', () => {
-    expect(demoConfigSchema.safeParse({
-      ...rawConfig, delivery: { ...rawConfig.delivery, pricing: 'fixed', feeCents: 500 },
-    }).success).toBe(false);
-    expect(demoConfigSchema.safeParse({ ...rawConfig, whatsappUrl: 'https://wa.me/15555550100' })
-      .success).toBe(false);
-    expect(demoConfigSchema.safeParse({
+  it('rejects unsupported business attributes', () => {
+    expect(siteSchema.safeParse({
       ...rawConfig, business: { ...rawConfig.business, hours: '10–20' },
     }).success).toBe(false);
   });

@@ -1,13 +1,11 @@
 {
-  "mode": "demo",
   "currency": "USD",
   "defaultLocale": "en",
-  "whatsappEnabled": false,
-  "orderingEnabled": false,
-  "collectPersonalData": false,
   "indexable": false,
-  "delivery": { "availability": "illustrative", "pricing": "manual-quote" },
-  "pickup": { "availability": "illustrative", "deliveryFeeCents": 0 },
+  "officialSocial": {
+    "instagram": "https://www.instagram.com/condesaoaxaca/",
+    "facebook": null
+  },
   "business": {
     "name": "La Condesa de Oaxaca Restaurant",
     "street": "146 W 10th St, Ste B",

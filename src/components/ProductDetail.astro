@@ -1,102 +1,30 @@
 ---
 import { X } from '@lucide/astro';
-import { formatPrice, menu } from '../lib/data';
-import { copy, orderCopy, type Locale } from '../lib/i18n';
-import { maxQuantity } from '../lib/cart';
+import { menu } from '../lib/data';
+import { copy, type Locale } from '../lib/i18n';
 import ProductPrice from './ProductPrice.astro';
 import DishPhoto from './DishPhoto.astro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
-const order = orderCopy[locale];
 ---
 
 <dialog id="product-detail" class="product-detail" aria-labelledby="product-title" data-product-dialog>
-  <form method="dialog" class="detail-toolbar">
-    <button type="submit" class="icon-button" aria-label={t.closeDetails} autofocus>
-      <X size={22} aria-hidden="true" />
-    </button>
-  </form>
+  <button type="button" class="icon-button detail-close" aria-label={t.closeDetails} data-close-product autofocus>
+    <X size={22} aria-hidden="true" />
+  </button>
   <div data-product-content></div>
 </dialog>
 {menu.products.map((product) => (
   <template data-product-template={product.id}>
-    <article class="product-sheet" data-order-product={product.price ? product.id : undefined}>
-      <div class="product-scroll" data-product-scroll>
-        <DishPhoto productId={product.id} {locale} placement="detail" />
-        <div class="product-sheet-body">
-          <h2 id="product-title">{product.name[locale]}</h2>
-          <p class="product-description">{product.description[locale]}</p>
-          <ProductPrice {locale} price={product.price} />
-          {product.modifiers.map((group) => (
-            <section class="product-variants" aria-labelledby={`variant-${group.id}`}>
-              <h3 id={`variant-${group.id}`}>{group.label[locale]}</h3>
-              <ul>
-                {group.options.map((option) => (
-                  <li>
-                    {option.label[locale]}
-                    {option.deltaCents > 0 && <span>+{formatPrice(option.deltaCents, locale)}</span>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-          {(!product.price || product.modifiers.length > 0) && (
-            <p class="product-order-note">{product.price ? t.demo : t.unknownPriceOrderNote}</p>
-          )}
-        </div>
+    <article class="product-sheet">
+      <DishPhoto productId={product.id} {locale} placement="detail" />
+      <div class="product-sheet-body">
+        <h2 id="product-title">{product.name[locale]}</h2>
+        <p class="product-description">{product.description[locale]}</p>
+        <ProductPrice {locale} price={product.price} />
       </div>
-      {product.price && product.modifiers.length === 0 && (
-        <div class="product-order">
-          <div class="product-order-actions">
-            <div>
-              <label for="product-quantity">{order.quantity}</label>
-              <select id="product-quantity" data-product-quantity>
-                {Array.from({ length: maxQuantity }, (_, index) => <option value={index + 1}>{index + 1}</option>)}
-              </select>
-            </div>
-            <button class="action" type="button" data-add-product>
-              {order.add} · <span data-product-subtotal>{formatPrice(product.price.cents, locale)}</span>
-            </button>
-          </div>
-          <p class="product-feedback" role="status" data-product-feedback></p>
-        </div>
-      )}
     </article>
   </template>
 ))}
-
-<script>
-  import { cart } from '../lib/browser-cart';
-  import { maxQuantity } from '../lib/cart';
-  import { formatPrice, menu } from '../lib/data';
-  import { orderCopy } from '../lib/i18n';
-
-  const locale = document.documentElement.lang === 'es' ? 'es' : 'en';
-  const t = orderCopy[locale];
-  const dialog = document.querySelector<HTMLDialogElement>('[data-product-dialog]');
-
-  dialog?.addEventListener('change', (event) => {
-    const quantity = event.target;
-    if (!(quantity instanceof HTMLSelectElement) || !quantity.matches('[data-product-quantity]')) return;
-    const productId = quantity.closest<HTMLElement>('[data-order-product]')?.dataset.orderProduct;
-    const price = menu.products.find(({ id }) => id === productId)?.price;
-    const subtotal = dialog.querySelector('[data-product-subtotal]');
-    if (price && subtotal) subtotal.textContent = formatPrice(price.cents * Number(quantity.value), locale);
-    dialog.querySelector('[data-product-feedback]')?.replaceChildren();
-  });
-
-  dialog?.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element)) return;
-    const sheet = event.target.closest('[data-add-product]')?.closest<HTMLElement>('[data-order-product]');
-    const productId = sheet?.dataset.orderProduct;
-    const quantity = sheet?.querySelector<HTMLSelectElement>('[data-product-quantity]');
-    const feedback = sheet?.querySelector('[data-product-feedback]');
-    if (!productId || !quantity || !feedback) return;
-    const wanted = Number(quantity.value);
-    const added = cart.add(productId, wanted);
-    const message = added === wanted ? t.added : added > 0 ? t.addLimit : t.limit;
-    feedback.textContent = message.replace('{count}', String(added)).replace('{max}', String(maxQuantity));
-  });
-</script>

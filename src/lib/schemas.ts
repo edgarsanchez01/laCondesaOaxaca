@@ -16,22 +16,6 @@ function hasUniqueIds(entries: { id: string }[]) {
   return new Set(entries.map((entry) => entry.id)).size === entries.length;
 }
 
-const modifierGroup = z.strictObject({
-  id,
-  label: localized,
-  status: z.literal('demo'),
-  min: z.int().nonnegative(),
-  max: z.int().positive(),
-  options: z.array(z.strictObject({
-    id,
-    label: localized,
-    deltaCents: z.int().nonnegative(),
-  })).min(1).refine(hasUniqueIds, 'Duplicate modifier option ID'),
-}).refine(({ min, max, options }) => min <= max && max <= options.length, {
-  path: ['max'],
-  message: 'Modifier selection limits must fit the available options',
-});
-
 const product = z.strictObject({
   id,
   categoryId: id,
@@ -41,7 +25,6 @@ const product = z.strictObject({
   featured: z.boolean().default(false),
   verification: z.enum(['historical-menu', 'editorial', 'review']),
   sources: z.array(source).min(1),
-  modifiers: z.array(modifierGroup).refine(hasUniqueIds, 'Duplicate modifier group ID').default([]),
 }).refine(({ price, sources }) => price === null || sources.includes(price.source), {
   path: ['price', 'source'],
   message: 'A sample price must cite a source listed for the product',
@@ -59,21 +42,13 @@ export const catalogSchema = z.strictObject({
   });
 });
 
-export const demoConfigSchema = z.strictObject({
-  mode: z.literal('demo'),
+export const siteSchema = z.strictObject({
   currency: z.literal('USD'),
   defaultLocale: z.literal('en'),
-  whatsappEnabled: z.literal(false),
-  orderingEnabled: z.literal(false),
-  collectPersonalData: z.literal(false),
   indexable: z.literal(false),
-  delivery: z.strictObject({
-    availability: z.literal('illustrative'),
-    pricing: z.literal('manual-quote'),
-  }),
-  pickup: z.strictObject({
-    availability: z.literal('illustrative'),
-    deliveryFeeCents: z.literal(0),
+  officialSocial: z.strictObject({
+    instagram: z.url({ protocol: /^https$/, hostname: /^(www\.)?instagram\.com$/ }).nullable(),
+    facebook: z.url({ protocol: /^https$/, hostname: /^(www\.)?facebook\.com$/ }).nullable(),
   }),
   business: z.strictObject({
     name: text, street: text, city: text, region: z.literal('CA'),

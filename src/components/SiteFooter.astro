@@ -1,29 +1,49 @@
 ---
 import { ArrowUpRight } from '@lucide/astro';
-import { site } from '../lib/data';
-import { copy, type Locale } from '../lib/i18n';
+import { copy, homePaths, menuPaths, type Locale } from '../lib/i18n';
 import { dishPhotos } from '../data/dish-photos';
+import { site } from '../lib/data';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
-const { business } = site;
-const location = `${business.city}, ${business.region} ${business.postalCode}`;
-const query = encodeURIComponent(`${business.name}, ${business.street}, ${location}`);
+const home = homePaths[locale];
+const { business, officialSocial } = site;
+const socialLinks = [
+  { name: 'Instagram', url: officialSocial.instagram },
+  { name: 'Facebook', url: officialSocial.facebook },
+].filter(({ url }) => url !== null);
 ---
 
-<footer class="site-footer" id="visit" tabindex="-1">
+<footer class="site-footer">
   <div class="page-shell footer-inner">
-    <div>
-      <h2>{t.visitTitle}</h2>
-      <p class="visit-note">{t.visitNote}</p>
-      <address>{business.street}<br />{location}</address>
+    <div class="footer-identity">
+      <h2 class="footer-brand">La Condesa de Oaxaca</h2>
+      <p>{t.footerCuisine}</p>
+      <p class="footer-notice">{t.demoNotice}</p>
     </div>
-    <div class="visit-actions">
-      <a href={`https://www.google.com/maps/search/?api=1&query=${query}`}>
-        {t.directions} <ArrowUpRight size={15} aria-hidden="true" />
-      </a>
-      <a href={`tel:${business.phone}`}>{t.call}: {business.phoneDisplay}</a>
+    <nav class="footer-nav" aria-labelledby="footer-nav-title">
+      <h2 id="footer-nav-title" class="footer-heading">{t.footerExplore}</h2>
+      <ul>
+        <li><a href={menuPaths[locale]}>{t.menu}</a></li>
+        <li><a href={`${home}#about`}>{t.about}</a></li>
+        <li><a href={`${home}#visit`}>{t.visit}</a></li>
+      </ul>
+    </nav>
+    <div class="footer-contact">
+      <h2 class="footer-heading">{t.footerContact}</h2>
+      <address>
+        {business.street}<br />
+        {business.city}, {business.region} {business.postalCode}<br />
+        <a href={`tel:${business.phone}`}>{business.phoneDisplay}</a>
+      </address>
+      {socialLinks.length > 0 && (
+        <ul class="footer-social">
+          {socialLinks.map(({ name, url }) => (
+            <li><a href={url}>{name} <ArrowUpRight size={14} aria-hidden="true" /></a></li>
+          ))}
+        </ul>
+      )}
     </div>
     <div class="credit">
       <p>{t.imageCredit}:</p>
