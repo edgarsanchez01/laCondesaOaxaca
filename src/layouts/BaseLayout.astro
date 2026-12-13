@@ -1,0 +1,44 @@
+---
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/dm-sans';
+import '../styles/global.css';
+import '../styles/order.css';
+import { copy, orderCopy, surfacePaths, type Locale, type Surface } from '../lib/i18n';
+import { site } from '../lib/data';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import CartDialog from '../components/CartDialog.astro';
+import CheckoutContent from '../components/CheckoutContent.astro';
+
+interface Props { locale: Locale; surface?: Surface }
+const { locale, surface = 'home' } = Astro.props;
+const t = copy[locale];
+const paths = surfacePaths[surface];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={t.metaDescription} />
+    {!site.indexable && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#F7F1E5" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" hreflang="en" href={paths.en} />
+    <link rel="alternate" hreflang="es" href={paths.es} />
+    <title>{surface === 'checkout' ? `${orderCopy[locale].checkout} | La Condesa de Oaxaca` : surface === 'menu' ? t.menuTitle : t.metaTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link page-skip action" href={surface === 'checkout' ? '#checkout' : '#menu'}
+      data-checkout-skip={surface === 'checkout' ? '' : undefined}>
+      {surface === 'checkout' ? orderCopy[locale].checkout : t.skipToMenu}
+    </a>
+    {surface !== 'checkout' && <a class="skip-link inline-checkout-skip action" href="#checkout" data-checkout-skip>{orderCopy[locale].checkout}</a>}
+    <SiteHeader {locale} {surface} />
+    <slot />
+    {surface !== 'checkout' && <CheckoutContent {locale} inline />}
+    <SiteFooter locale={locale} />
+    <CartDialog {locale} {surface} />
+  </body>
+</html>

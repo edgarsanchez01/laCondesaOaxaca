@@ -1,0 +1,40 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { site } from '../lib/data';
+import { copy, type Locale } from '../lib/i18n';
+import { dishPhotos } from '../data/dish-photos';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+const { business } = site;
+const location = `${business.city}, ${business.region} ${business.postalCode}`;
+const query = encodeURIComponent(`${business.name}, ${business.street}, ${location}`);
+---
+
+<footer class="site-footer" id="visit" tabindex="-1">
+  <div class="page-shell footer-inner">
+    <div>
+      <h2>{t.visitTitle}</h2>
+      <p class="visit-note">{t.visitNote}</p>
+      <address>{business.street}<br />{location}</address>
+    </div>
+    <div class="visit-actions">
+      <a href={`https://www.google.com/maps/search/?api=1&query=${query}`}>
+        {t.directions} <ArrowUpRight size={15} aria-hidden="true" />
+      </a>
+      <a href={`tel:${business.phone}`}>{t.call}: {business.phoneDisplay}</a>
+    </div>
+    <div class="credit">
+      <p>{t.imageCredit}:</p>
+      <ul>
+        {Object.values(dishPhotos).map((photo) => photo && (
+          <li>
+            <a href={photo.source}>© {photo.author} · Wikimedia Commons</a>
+            · <a href={`https://creativecommons.org/licenses/by-sa/${photo.license}/`}>CC BY-SA {photo.license}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</footer>

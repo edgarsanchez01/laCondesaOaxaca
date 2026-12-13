@@ -1,0 +1,120 @@
+[
+  {
+    "id": "traditional-tlayuda", "categoryId": "specialties", "featured": true,
+    "name": { "en": "Traditional Tlayuda", "es": "Tlayuda tradicional" },
+    "description": { "en": "A large toasted tortilla, an Oaxacan specialty.", "es": "Una tortilla grande y tostada, especialidad oaxaqueña." },
+    "price": { "cents": 2199, "status": "sample", "source": "S9" },
+    "verification": "historical-menu", "sources": ["P3", "S9", "L2"]
+  },
+  {
+    "id": "mole-negro", "categoryId": "specialties", "featured": true,
+    "name": { "en": "Mole Negro", "es": "Mole negro" },
+    "description": { "en": "Oaxacan black mole.", "es": "Mole negro oaxaqueño." },
+    "price": { "cents": 1599, "status": "sample", "source": "S9" },
+    "verification": "historical-menu", "sources": ["S8", "S9", "L1"]
+  },
+  {
+    "id": "mole-amarillo", "categoryId": "specialties",
+    "name": { "en": "Mole Amarillo", "es": "Mole amarillo" },
+    "description": { "en": "Oaxacan yellow mole.", "es": "Mole amarillo oaxaqueño." },
+    "price": null, "verification": "editorial", "sources": ["L1", "L3"]
+  },
+  {
+    "id": "mole-verde", "categoryId": "specialties",
+    "name": { "en": "Mole Verde", "es": "Mole verde" },
+    "description": { "en": "Oaxacan green mole.", "es": "Mole verde oaxaqueño." },
+    "price": null, "verification": "editorial", "sources": ["L1", "L3"]
+  },
+  {
+    "id": "condesa-plate", "categoryId": "specialties", "featured": true,
+    "name": { "en": "Platillo Condesa", "es": "Platillo Condesa" },
+    "description": { "en": "Tasajo, seasoned cecina, chorizo, cactus, spring onions, rice and black beans.", "es": "Tasajo, cecina enchilada, chorizo, nopal, cebollitas, arroz y frijoles negros." },
+    "price": { "cents": 1599, "status": "sample", "source": "P1" },
+    "verification": "historical-menu", "sources": ["P1"]
+  },
+  {
+    "id": "goat-birria-plate", "categoryId": "specialties",
+    "name": { "en": "Goat Birria Plate", "es": "Plato de birria de chivo" },
+    "description": { "en": "Goat birria.", "es": "Birria de chivo." },
+    "price": { "cents": 1299, "status": "sample", "source": "P3" },
+    "verification": "historical-menu", "sources": ["P3", "S6", "S9"]
+  },
+  {
+    "id": "memelas", "categoryId": "antojitos",
+    "name": { "en": "Memelas", "es": "Memelas" },
+    "description": { "en": "Corn masa cakes.", "es": "Tortitas de masa de maíz." },
+    "price": null, "verification": "review", "sources": ["S8", "S13"]
+  },
+  {
+    "id": "enmoladas", "categoryId": "antojitos",
+    "name": { "en": "Enmoladas", "es": "Enmoladas" },
+    "description": { "en": "Tortillas with mole.", "es": "Tortillas bañadas en mole." },
+    "price": null, "verification": "review", "sources": ["S8", "S13"]
+  },
+  {
+    "id": "chiles-rellenos", "categoryId": "antojitos",
+    "name": { "en": "Chiles Rellenos", "es": "Chiles rellenos" },
+    "description": { "en": "Stuffed chiles.", "es": "Chiles rellenos." },
+    "price": { "cents": 1199, "status": "sample", "source": "P1" },
+    "verification": "historical-menu", "sources": ["P1", "S8"]
+  },
+  {
+    "id": "grasshopper-quesadilla", "categoryId": "antojitos",
+    "name": { "en": "Grasshopper Quesadilla", "es": "Quesadilla de chapulín" },
+    "description": { "en": "A quesadilla with chapulines (grasshoppers).", "es": "Una quesadilla con chapulines." },
+    "price": { "cents": 1099, "status": "sample", "source": "P1" },
+    "verification": "historical-menu", "sources": ["P1"]
+  },
+  {
+    "id": "crispy-tacos", "categoryId": "antojitos",
+    "name": { "en": "Tacos Dorados", "es": "Tacos dorados" },
+    "description": { "en": "Crispy tacos.", "es": "Tacos crujientes." },
+    "price": { "cents": 999, "status": "sample", "source": "P1" },
+    "verification": "historical-menu", "sources": ["P1"]
+  },
+  {
+    "id": "taco", "categoryId": "tacos-tortas-burritos",
+    "name": { "en": "Taco", "es": "Taco" },
+    "description": { "en": "Filling and size to be confirmed.", "es": "Relleno y tamaño por confirmar." },
+    "price": null, "verification": "historical-menu", "sources": ["P2", "S9"]
+  },
+  {
+    "id": "grasshopper-burrito", "categoryId": "tacos-tortas-burritos",
+    "name": { "en": "Grasshopper Burrito", "es": "Burrito de chapulines" },
+    "description": { "en": "A burrito with chapulines (grasshoppers).", "es": "Un burrito con chapulines." },
+    "price": { "cents": 999, "status": "sample", "source": "P2" },
+    "verification": "historical-menu", "sources": ["P2", "S5", "S9"]
+  },
+  {
+    "id": "steak-torta", "categoryId": "tacos-tortas-burritos",
+    "name": { "en": "Grilled Steak Torta", "es": "Torta de asada" },
+    "description": { "en": "Grilled steak sandwich.", "es": "Torta de carne asada." },
+    "price": { "cents": 999, "status": "sample", "source": "P2" },
+    "verification": "historical-menu", "sources": ["P2", "S9"]
+  },
+  {
+    "id": "green-chilaquiles", "categoryId": "breakfast-soups",
+    "name": { "en": "Green Chilaquiles", "es": "Chilaquiles verdes" },
+    "description": { "en": "Chilaquiles in green sauce.", "es": "Chilaquiles en salsa verde." },
+    "price": null, "verification": "historical-menu", "sources": ["P1", "S13"]
+  },
+  {
+    "id": "menudo", "categoryId": "breakfast-soups",
+    "name": { "en": "Menudo", "es": "Menudo" },
+    "description": { "en": "Beef tripe soup.", "es": "Caldo de pancita de res." },
+    "price": null, "verification": "historical-menu", "sources": ["P3", "S6", "S13"]
+  },
+  {
+    "id": "chicken-soup", "categoryId": "breakfast-soups",
+    "name": { "en": "Chicken Soup", "es": "Caldo de pollo" },
+    "description": { "en": "Chicken soup.", "es": "Caldo de pollo." },
+    "price": { "cents": 1499, "status": "sample", "source": "S9" },
+    "verification": "historical-menu", "sources": ["P3", "S9"]
+  },
+  {
+    "id": "horchata-ice-cream", "categoryId": "drinks",
+    "name": { "en": "Horchata with Ice Cream", "es": "Horchata con helado" },
+    "description": { "en": "Horchata served with ice cream.", "es": "Horchata servida con helado." },
+    "price": null, "verification": "review", "sources": ["S14"]
+  }
+]

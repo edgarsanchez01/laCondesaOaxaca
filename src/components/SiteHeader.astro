@@ -1,0 +1,31 @@
+---
+import { ShoppingBag } from '@lucide/astro';
+import { copy, homePaths, menuPaths, orderCopy, surfacePaths, type Locale, type Surface } from '../lib/i18n';
+
+interface Props { locale: Locale; surface: Surface }
+const { locale, surface } = Astro.props;
+const t = copy[locale];
+const alternate = locale === 'en' ? 'es' : 'en';
+const paths = surfacePaths[surface];
+---
+
+<header class="site-header">
+  <div class="page-shell header-inner">
+    <a class="wordmark" href={homePaths[locale]}>
+      <span>La Condesa</span>
+      <small>de Oaxaca</small>
+    </a>
+    <nav class="site-nav" aria-label={t.mainNav}>
+      <a class="menu-link" href={menuPaths[locale]} aria-current={surface === 'menu' ? 'page' : undefined}>{t.menu}</a>
+      <a class="visit-link" href="#visit">{t.visit}</a>
+      <a class="language-link" href={paths[alternate]} lang={alternate} hreflang={alternate}>
+        {alternate === 'es' ? 'Español' : 'English'}
+      </a>
+      <button class="header-cart" type="button" aria-haspopup="dialog" aria-controls="cart-dialog"
+        aria-label={orderCopy[locale].viewCart} data-open-cart hidden>
+        <ShoppingBag size={18} aria-hidden="true" />
+        <span data-cart-count aria-hidden="true">0</span>
+      </button>
+    </nav>
+  </div>
+</header>

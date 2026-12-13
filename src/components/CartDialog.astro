@@ -1,0 +1,140 @@
+---
+import { ArrowRight, ShoppingBag, X } from '@lucide/astro';
+import { checkoutPaths, menuPaths, orderCopy, type Locale, type Surface } from '../lib/i18n';
+import CartSummary from './CartSummary.astro';
+
+interface Props { locale: Locale; surface: Surface }
+const { locale, surface } = Astro.props;
+const t = orderCopy[locale];
+---
+
+<dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title" data-cart-dialog>
+  <div class="cart-dialog-head">
+    <div>
+      <h2 id="cart-title">{t.cart}</h2>
+      <p class="order-note" data-cart-items></p>
+    </div>
+    <form method="dialog">
+      <button type="submit" class="order-close" aria-label={t.closeCart} autofocus data-cart-close>
+        <X size={22} aria-hidden="true" />
+      </button>
+    </form>
+  </div>
+  <CartSummary {locale} editable>
+    <p class="sr-only" role="status" data-cart-status></p>
+    <p class="order-note" data-cart-pending hidden>{t.pendingAmounts}</p>
+    <p class="order-note" data-cart-storage-note hidden></p>
+    <div class="cart-dialog-actions">
+      {surface === 'checkout'
+        ? <form method="dialog" data-cart-continue hidden><button type="submit" class="action">{t.checkout}<ArrowRight size={17} aria-hidden="true" /></button></form>
+        : <>
+          <a class="action" href={checkoutPaths[locale]} data-cart-continue hidden>{t.continue}<ArrowRight size={17} aria-hidden="true" /></a>
+          <button type="button" class="action" data-inline-checkout-open hidden>{t.continue}<ArrowRight size={17} aria-hidden="true" /></button>
+        </>}
+      <div class="cart-secondary">
+        <a class="order-link" href={surface === 'checkout' ? menuPaths[locale] : '#menu'} data-cart-browse>{t.keepBrowsing}</a>
+        <button type="button" class="order-link" data-cart-clear hidden>{t.clearCart}</button>
+      </div>
+    </div>
+  </CartSummary>
+</dialog>
+{surface !== 'checkout' && (
+  <aside class="cart-bar" data-cart-bar hidden>
+    <div class="cart-bar-inner page-shell">
+      <div><span data-cart-count></span><strong data-cart-bar-subtotal></strong></div>
+      <button type="button" class="action" aria-haspopup="dialog" aria-controls="cart-dialog" data-open-cart>
+        <ShoppingBag size={17} aria-hidden="true" />{t.viewCart}
+      </button>
+    </div>
+  </aside>
+)}
+
+<script>
+  import { cart } from '../lib/browser-cart';
+  import { bindCartSummary, itemCount } from '../lib/cart-summary';
+  import { formatPrice } from '../lib/data';
+  import { orderCopy } from '../lib/i18n';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-cart-dialog]');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const locale = document.documentElement.lang === 'es' ? 'es' : 'en';
+    const t = orderCopy[locale];
+    const close = dialog.querySelector<HTMLButtonElement>('[data-cart-close]')!;
+    const browse = dialog.querySelector<HTMLAnchorElement>('[data-cart-browse]')!;
+    const clear = dialog.querySelector<HTMLButtonElement>('[data-cart-clear]')!;
+    const summary = dialog.querySelector<HTMLElement>('[data-cart-summary]')!;
+    const next = dialog.querySelector<HTMLElement>('[data-cart-continue]');
+    const inlineCheckout = document.querySelector<HTMLElement>('[data-inline-checkout]');
+    const inlineOpen = dialog.querySelector<HTMLButtonElement>('[data-inline-checkout-open]');
+    const status = dialog.querySelector('[data-cart-status]')!;
+    const note = dialog.querySelector<HTMLElement>('[data-cart-storage-note]')!;
+    const pending = dialog.querySelector<HTMLElement>('[data-cart-pending]')!;
+    const dialogCount = dialog.querySelector('[data-cart-items]')!;
+    const bar = document.querySelector<HTMLElement>('[data-cart-bar]');
+    const barSubtotal = bar?.querySelector('[data-cart-bar-subtotal]');
+    const header = document.querySelector<HTMLButtonElement>('.header-cart');
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-open-cart]'));
+    const counters = document.querySelectorAll('[data-cart-count]');
+    let opener: HTMLButtonElement | undefined;
+    let focusDestination: HTMLElement | null = null;
+
+    bindCartSummary(summary, locale, close);
+
+    function render(announce = false) {
+      const { count, subtotalCents } = cart.snapshot;
+      const items = itemCount(count, locale);
+      const subtotal = formatPrice(subtotalCents, locale);
+      for (const counter of counters) counter.textContent = counter.closest('[data-cart-bar]') ? items : String(count);
+      dialogCount.textContent = items;
+      header?.setAttribute('aria-label', `${t.viewCart} · ${items}`);
+      if (bar) bar.hidden = count === 0;
+      if (barSubtotal) barSubtotal.textContent = subtotal;
+      if (!count && (document.activeElement === clear || document.activeElement === inlineOpen || next?.contains(document.activeElement))) {
+        close.focus();
+      }
+      clear.hidden = count === 0;
+      pending.hidden = count === 0;
+      if (next) next.hidden = !count || (Boolean(inlineOpen) && !cart.persistent);
+      if (inlineOpen) inlineOpen.hidden = !count || cart.persistent;
+      note.textContent = [cart.reconciled && t.restoredAdjusted, !cart.persistent && t.memoryOnly].filter(Boolean).join(' ');
+      note.hidden = !note.textContent;
+      if (announce && dialog!.open) status.textContent = t.updated.replace('{items}', items).replace('{subtotal}', subtotal);
+    }
+
+    if (header) header.hidden = false;
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        opener = button;
+        focusDestination = null;
+        status.textContent = '';
+        dialog.showModal();
+        summary.querySelector('.cart-summary-content')?.scrollTo(0, 0);
+      });
+    }
+    clear.addEventListener('click', () => {
+      if (window.confirm(t.confirmClear)) {
+        close.focus();
+        cart.clear();
+      }
+    });
+    inlineOpen?.addEventListener('click', () => {
+      if (!inlineCheckout) return;
+      inlineCheckout.hidden = false;
+      focusDestination = document.getElementById('checkout');
+      dialog.close();
+    });
+    browse.addEventListener('click', (event) => {
+      if (browse.getAttribute('href') !== '#menu' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (cart.snapshot.count) event.preventDefault();
+      else focusDestination = document.getElementById('menu');
+      dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      if (focusDestination) focusDestination.focus();
+      else if (opener?.getClientRects().length) opener.focus({ preventScroll: true });
+      else header?.focus();
+    });
+    cart.subscribe(() => render(true));
+    render();
+  }
+</script>

@@ -1,0 +1,23 @@
+{
+  "mode": "demo",
+  "currency": "USD",
+  "defaultLocale": "en",
+  "whatsappEnabled": false,
+  "orderingEnabled": false,
+  "collectPersonalData": false,
+  "indexable": false,
+  "delivery": { "availability": "illustrative", "pricing": "manual-quote" },
+  "pickup": { "availability": "illustrative", "deliveryFeeCents": 0 },
+  "business": {
+    "name": "La Condesa de Oaxaca Restaurant",
+    "street": "146 W 10th St, Ste B",
+    "city": "Long Beach",
+    "region": "CA",
+    "postalCode": "90813",
+    "country": "US",
+    "phone": "+15627261174",
+    "phoneDisplay": "(562) 726-1174",
+    "timeZone": "America/Los_Angeles",
+    "coordinates": { "latitude": 33.7787745, "longitude": -118.1933846 }
+  }
+}

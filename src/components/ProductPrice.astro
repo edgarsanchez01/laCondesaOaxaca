@@ -1,0 +1,13 @@
+---
+import { formatPrice } from '../lib/data';
+import { copy, type Locale } from '../lib/i18n';
+import type { Product } from '../lib/schemas';
+
+interface Props { locale: Locale; price: Product['price'] }
+const { locale, price } = Astro.props;
+const t = copy[locale];
+---
+
+<p class="item-price">
+  {price ? <><strong>{formatPrice(price.cents, locale)}</strong><span>{t.samplePrice}</span></> : <span>{t.unknownPrice}</span>}
+</p>

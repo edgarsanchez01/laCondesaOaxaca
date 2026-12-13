@@ -1,0 +1,7 @@
+[
+  { "id": "specialties", "name": { "en": "Oaxacan Specialties", "es": "Especialidades oaxaqueñas" } },
+  { "id": "antojitos", "name": { "en": "Antojitos", "es": "Antojitos" } },
+  { "id": "tacos-tortas-burritos", "name": { "en": "Tacos, Tortas & Burritos", "es": "Tacos, tortas y burritos" } },
+  { "id": "breakfast-soups", "name": { "en": "Breakfast & Soups", "es": "Desayuno y caldos" } },
+  { "id": "drinks", "name": { "en": "Drinks", "es": "Bebidas" } }
+]

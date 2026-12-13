@@ -1,0 +1,360 @@
+---
+import { ArrowLeft, ArrowRight, MessageCircle, Store, Truck, X } from '@lucide/astro';
+import CartSummary from './CartSummary.astro';
+import { checkoutLimits } from '../lib/checkout';
+import { checkoutCopy, menuPaths, messageCopy, orderCopy, type Locale } from '../lib/i18n';
+import { resolveOrderChannel } from '../lib/order-message';
+
+interface Props { locale: Locale; inline?: boolean }
+const { locale, inline = false } = Astro.props;
+const t = checkoutCopy[locale];
+const order = orderCopy[locale];
+const message = messageCopy[locale];
+const channel = resolveOrderChannel(import.meta.env.ORDER_MODE, import.meta.env.ORDER_TEST_WHATSAPP_NUMBER);
+const testMode = channel.mode === 'test';
+const Container = inline ? 'section' : 'main';
+const Heading = inline ? 'h2' : 'h1';
+const contactFields = {
+  name: t.testName,
+  phone: t.testPhone,
+  address: t.testAddress,
+  instructions: message.directions,
+  notes: message.notes,
+};
+---
+
+<Container class="page-shell checkout-page" hidden={inline} aria-labelledby={inline ? 'checkout' : undefined}
+  data-inline-checkout={inline ? '' : undefined}>
+  <header class="checkout-intro">
+    <a class="order-link checkout-back" href={inline ? '#menu' : menuPaths[locale]} data-checkout-back>
+      <ArrowLeft size={17} aria-hidden="true" />{order.keepBrowsing}
+    </a>
+    <div class="checkout-intro-copy">
+      <Heading id="checkout" tabindex="-1">{order.checkout}</Heading>
+      <p>{t.demo}</p>
+    </div>
+  </header>
+  {!inline && <noscript><p>{order.requiresJS}</p></noscript>}
+  <section aria-labelledby="checkout" data-checkout data-order-mode={channel.mode}
+    data-test-recipient={testMode ? channel.recipient : undefined} hidden>
+    <form class="checkout-grid" data-checkout-form autocomplete="off" novalidate>
+      <div class="checkout-entry" data-checkout-entry>
+        <fieldset class="checkout-modes">
+          <legend>{t.mode}</legend>
+          <div class="mode-choices">
+            <label class="mode-choice">
+              <Truck size={25} stroke-width={1.7} aria-hidden="true" />
+              <input required type="radio" name="mode" value="delivery" aria-labelledby="delivery-label" aria-describedby="delivery-description mode-error" />
+              <span><strong id="delivery-label">{t.delivery}</strong><small id="delivery-description">{t.deliveryQuote}</small></span>
+            </label>
+            <label class="mode-choice">
+              <Store size={25} stroke-width={1.7} aria-hidden="true" />
+              <input required type="radio" name="mode" value="pickup" aria-labelledby="pickup-label" aria-describedby="pickup-description mode-error" />
+              <span><strong id="pickup-label">{t.pickup}</strong><small id="pickup-description">{t.pickupFee}</small></span>
+            </label>
+          </div>
+          <p id="mode-error" class="checkout-error" data-field-error="mode"></p>
+        </fieldset>
+        <fieldset class="checkout-fields" data-test-details hidden>
+          <legend>{t.testDetails}</legend>
+          <div class="checkout-field">
+            <label for="test-name">{t.testName}</label>
+            <input id="test-name" maxlength={checkoutLimits.name} placeholder={t.sampleName} data-checkout-field="name" aria-describedby="name-error" required />
+            <p id="name-error" class="checkout-error" data-field-error="name"></p>
+          </div>
+          <div class="checkout-field">
+            <label for="test-phone">{t.testPhone}</label>
+            <input id="test-phone" type="tel" maxlength={checkoutLimits.phone} placeholder="562-555-0100" data-checkout-field="phone" aria-describedby="phone-error" required />
+            <p id="phone-error" class="checkout-error" data-field-error="phone"></p>
+          </div>
+          <div class="checkout-field" data-mode-only="delivery">
+            <label for="test-address">{t.testAddress}</label>
+            <input id="test-address" maxlength={checkoutLimits.address} placeholder={t.sampleAddress} data-checkout-field="address" aria-describedby="address-error" required />
+            <p id="address-error" class="checkout-error" data-field-error="address"></p>
+          </div>
+          <div class="checkout-field" data-mode-only="delivery">
+            <label for="test-directions">{t.testDirections}</label>
+            <textarea id="test-directions" rows="2" maxlength={checkoutLimits.instructions} placeholder={t.sampleDirections} data-checkout-field="instructions" aria-describedby="instructions-error"></textarea>
+            <p id="instructions-error" class="checkout-error" data-field-error="instructions"></p>
+          </div>
+          <div class="checkout-field" data-mode-only="pickup">
+            <label for="test-notes">{t.testNotes}</label>
+            <textarea id="test-notes" rows="2" maxlength={checkoutLimits.notes} placeholder={t.sampleNotes} data-checkout-field="notes" aria-describedby="notes-error"></textarea>
+            <p id="notes-error" class="checkout-error" data-field-error="notes"></p>
+          </div>
+        </fieldset>
+      </div>
+      <div class="order-review" data-order-preview hidden>
+        <h2 id="draft-title" tabindex="-1">{message.review}</h2>
+        <p class="order-note">{testMode ? message.testReviewNote : message.reviewNote}</p>
+        <div class="review-contact">
+          <h3>{t.testDetails}</h3>
+          <dl>
+            {Object.entries(contactFields).map(([key, label]) => (
+              <div hidden><dt>{label}</dt><dd data-review-value={key}></dd></div>
+            ))}
+          </dl>
+          <button class="order-link" type="button" data-edit-details>{message.editDetails}</button>
+        </div>
+      </div>
+      <section class="checkout-summary" aria-labelledby="checkout-summary-title">
+        <div class="checkout-summary-head">
+          <h2 id="checkout-summary-title">{t.summary}</h2>
+          <button type="button" class="order-link" data-open-cart aria-haspopup="dialog" aria-controls="cart-dialog" hidden>{t.edit}</button>
+        </div>
+        <CartSummary {locale} />
+        <div data-checkout-totals hidden>
+          <dl class="checkout-totals">
+            <div><dt>{t.modality}</dt><dd data-summary-mode>{t.noMode}</dd></div>
+            <div><dt>{t.shipping}</dt><dd data-summary-shipping>{t.pending}</dd></div>
+            <div><dt>{t.taxes}</dt><dd>{t.pending}</dd></div>
+            <div><dt>{t.finalTotal}</dt><dd>{t.pending}</dd></div>
+          </dl>
+          <p class="checkout-error" role="alert" data-checkout-error></p>
+          <button class="action checkout-action" type="submit">
+            {t.preview}<ArrowRight size={17} aria-hidden="true" />
+          </button>
+          {testMode && (
+            <a class="action checkout-action" target="_blank" rel="noopener noreferrer" data-open-whatsapp hidden>
+              {message.whatsapp}<MessageCircle size={18} aria-hidden="true" />
+            </a>
+          )}
+          <button class={testMode ? 'order-link checkout-message-link' : 'action checkout-action'}
+            type="button" data-open-message aria-haspopup="dialog" aria-controls="message-preview" hidden>
+            {testMode ? message.openTestDraft : message.openSample}
+          </button>
+        </div>
+      </section>
+    </form>
+  </section>
+  <dialog class="message-preview" id="message-preview" aria-labelledby="message-title" data-message-dialog>
+    <div class="message-shell">
+      <header>
+        <div>
+          <h2 id="message-title">{message.title}</h2>
+          {!testMode && <p class="order-note">{message.localPreview}</p>}
+        </div>
+        <form method="dialog">
+          <button type="submit" class="order-close" aria-label={message.closePreview} autofocus><X size={22} aria-hidden="true" /></button>
+        </form>
+      </header>
+      <div class="message-content" tabindex="0" role="region" aria-labelledby="message-title">
+        <p class="message-bubble" data-message-bubble></p>
+        <textarea id="order-message-text" aria-label={message.title} data-order-message readonly rows="8" autocomplete="off" spellcheck="false" hidden></textarea>
+      </div>
+      <footer>
+        <div class="message-actions">
+          <button class="order-link" type="button" data-message-text aria-controls="order-message-text" aria-expanded="false">{message.viewText}</button>
+          <button class="order-link" type="button" data-copy-message>{message.copy}</button>
+        </div>
+        <p class="order-note" role="status" data-copy-status></p>
+      </footer>
+    </div>
+  </dialog>
+</Container>
+
+<script>
+  import { cart } from '../lib/browser-cart';
+  import { bindCartSummary } from '../lib/cart-summary';
+  import { validateCheckout, type CheckoutErrors, type CheckoutInput, type ContactField } from '../lib/checkout';
+  import { checkoutCopy, messageCopy, orderCopy } from '../lib/i18n';
+  import { formatOrderMessage, orderWhatsAppLink, resolveOrderChannel } from '../lib/order-message';
+
+  const checkout = document.querySelector<HTMLElement>('[data-checkout]');
+  if (checkout) {
+    const locale = document.documentElement.lang === 'es' ? 'es' : 'en';
+    const t = checkoutCopy[locale];
+    const message = messageCopy[locale];
+    const channel = resolveOrderChannel(checkout.dataset.orderMode, checkout.dataset.testRecipient);
+    const form = checkout.querySelector<HTMLFormElement>('[data-checkout-form]')!;
+    const entry = form.querySelector<HTMLElement>('[data-checkout-entry]')!;
+    const details = form.querySelector<HTMLFieldSetElement>('[data-test-details]')!;
+    const summary = checkout.querySelector<HTMLElement>('[data-cart-summary]')!;
+    const totals = checkout.querySelector<HTMLElement>('[data-checkout-totals]')!;
+    const edit = checkout.querySelector<HTMLButtonElement>('[data-open-cart]')!;
+    const modeLabel = checkout.querySelector('[data-summary-mode]')!;
+    const shipping = checkout.querySelector('[data-summary-shipping]')!;
+    const formError = form.querySelector('[data-checkout-error]')!;
+    const preview = checkout.querySelector<HTMLElement>('[data-order-preview]')!;
+    const previewTitle = preview.querySelector<HTMLElement>('#draft-title')!;
+    const reviewValues = preview.querySelectorAll<HTMLElement>('[data-review-value]');
+    const messageDialog = document.querySelector<HTMLDialogElement>('[data-message-dialog]')!;
+    const draft = messageDialog.querySelector<HTMLTextAreaElement>('[data-order-message]')!;
+    const messageText = messageDialog.querySelector<HTMLButtonElement>('[data-message-text]')!;
+    const bubble = messageDialog.querySelector<HTMLElement>('[data-message-bubble]')!;
+    const messageContent = messageDialog.querySelector<HTMLElement>('.message-content')!;
+    const copyButton = messageDialog.querySelector<HTMLButtonElement>('[data-copy-message]')!;
+    const copyStatus = messageDialog.querySelector('[data-copy-status]')!;
+    const openMessage = checkout.querySelector<HTMLButtonElement>('[data-open-message]')!;
+    const openWhatsApp = checkout.querySelector<HTMLAnchorElement>('[data-open-whatsapp]');
+    const editDetails = preview.querySelector<HTMLButtonElement>('[data-edit-details]')!;
+    const checkoutTitle = document.getElementById('checkout')!;
+    const skip = document.querySelector<HTMLAnchorElement>('[data-checkout-skip]')!;
+    const inline = checkout.closest<HTMLElement>('[data-inline-checkout]');
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const radios = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="mode"]'));
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-checkout-field]'));
+    const formatFields = form.querySelectorAll<HTMLElement>('[data-mode-only]');
+    const getMode = () => radios.find((radio) => radio.checked)?.value;
+
+    function showMessageText(visible: boolean) {
+      draft.hidden = !visible;
+      bubble.hidden = visible;
+      messageText.setAttribute('aria-expanded', String(visible));
+      messageContent.scrollTop = 0;
+    }
+
+    const clearPreview = () => {
+      const wasReview = !preview.hidden;
+      const focusWasInReview = preview.contains(document.activeElement) ||
+        openMessage === document.activeElement || openWhatsApp === document.activeElement || messageDialog.open;
+      if (messageDialog.open) messageDialog.close();
+      preview.hidden = true;
+      openMessage.hidden = true;
+      if (openWhatsApp) {
+        openWhatsApp.hidden = true;
+        openWhatsApp.removeAttribute('href');
+      }
+      submit.hidden = false;
+      entry.hidden = !cart.snapshot.count;
+      checkout.setAttribute('aria-labelledby', 'checkout');
+      skip.href = '#checkout';
+      skip.textContent = orderCopy[locale].checkout;
+      draft.value = '';
+      bubble.textContent = '';
+      copyStatus.textContent = '';
+      showMessageText(false);
+      for (const value of reviewValues) {
+        value.textContent = '';
+        value.parentElement!.hidden = true;
+      }
+      if (wasReview && focusWasInReview) (cart.snapshot.count ? submit : checkoutTitle).focus();
+    };
+
+    function showErrors(errors: CheckoutErrors = {}) {
+      formError.textContent = Object.keys(errors).length ? t.checkFields : '';
+      form.querySelector('[data-field-error="mode"]')!.textContent = errors.mode ? t.chooseMode : '';
+      for (const radio of radios) {
+        if (errors.mode) radio.setAttribute('aria-invalid', 'true');
+        else radio.removeAttribute('aria-invalid');
+      }
+      for (const field of fields) {
+        const key = field.dataset.checkoutField as ContactField;
+        const error = errors[key];
+        if (error) field.setAttribute('aria-invalid', 'true');
+        else field.removeAttribute('aria-invalid');
+        form.querySelector(`[data-field-error="${key}"]`)!.textContent = error ? t[error] : '';
+      }
+    }
+
+    function showMode() {
+      const mode = getMode();
+      details.hidden = !mode;
+      for (const group of formatFields) {
+        group.hidden = group.dataset.modeOnly !== mode;
+        group.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-checkout-field]')!.disabled = group.hidden;
+      }
+      modeLabel.textContent = mode === 'delivery' ? t.delivery : mode === 'pickup' ? t.pickup : t.noMode;
+      shipping.textContent = mode === 'delivery' ? t.deliveryQuote : mode === 'pickup' ? t.pickupFee : t.pending;
+    }
+
+    function showCart() {
+      clearPreview();
+      const hasItems = cart.snapshot.count > 0;
+      if (!hasItems && form.contains(document.activeElement)) checkoutTitle.focus();
+      entry.hidden = totals.hidden = edit.hidden = !hasItems;
+    }
+
+    form.addEventListener('input', (event) => {
+      clearPreview();
+      if (radios.some((radio) => radio === event.target)) showMode();
+      showErrors();
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const fieldsInput: CheckoutInput = { mode: getMode() };
+      for (const field of fields) fieldsInput[field.dataset.checkoutField as ContactField] = field.value;
+      const result = validateCheckout(cart.snapshot, fieldsInput);
+      showErrors(result.errors);
+      if (result.errors) {
+        clearPreview();
+        const invalid = result.errors.mode ? radios[0] : fields.find((field) => result.errors[field.dataset.checkoutField as ContactField]);
+        invalid?.focus();
+      } else {
+        const order = result.order;
+        const values = {
+          name: order.name,
+          phone: order.phone,
+          address: order.mode === 'delivery' ? order.address : '',
+          instructions: order.mode === 'delivery' ? order.instructions : '',
+          notes: order.mode === 'pickup' ? order.notes : '',
+        };
+        for (const value of reviewValues) {
+          const text = values[value.dataset.reviewValue as ContactField];
+          value.textContent = text;
+          value.parentElement!.hidden = !text;
+        }
+        draft.value = formatOrderMessage(order, locale, channel.mode);
+        bubble.textContent = draft.value;
+        const href = orderWhatsAppLink(channel, draft.value);
+        if (openWhatsApp && href) {
+          openWhatsApp.href = href;
+          openWhatsApp.hidden = false;
+        }
+        entry.hidden = submit.hidden = true;
+        openMessage.hidden = false;
+        preview.hidden = false;
+        checkout.setAttribute('aria-labelledby', 'draft-title');
+        skip.href = '#draft-title';
+        skip.textContent = message.review;
+        previewTitle.focus();
+      }
+    });
+    editDetails.addEventListener('click', () => {
+      clearPreview();
+      (radios.find((radio) => radio.checked) ?? radios[0])?.focus();
+    });
+    openMessage.addEventListener('click', () => {
+      if (draft.value && !messageDialog.open) {
+        showMessageText(false);
+        messageDialog.showModal();
+      }
+    });
+    messageText.addEventListener('click', () => showMessageText(draft.hasAttribute('hidden')));
+    messageDialog.addEventListener('close', () => {
+      if (!openMessage.hidden) openMessage.focus({ preventScroll: true });
+    });
+    inline?.querySelector('[data-checkout-back]')?.addEventListener('click', () => {
+      clearPreview();
+      inline.hidden = true;
+      document.getElementById('menu')?.focus();
+    });
+    copyButton.addEventListener('click', async () => {
+      const text = draft.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (draft.value === text) copyStatus.textContent = message.copied;
+      } catch {
+        if (draft.value !== text) return;
+        showMessageText(true);
+        draft.focus();
+        draft.select();
+        copyStatus.textContent = message.copyFallback;
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      clearPreview();
+      for (const field of fields) field.value = '';
+      form.reset();
+      showMode();
+      showErrors();
+    });
+    bindCartSummary(summary, locale);
+    cart.subscribe(showCart);
+    form.reset();
+    showMode();
+    showCart();
+    checkout.hidden = false;
+  }
+</script>

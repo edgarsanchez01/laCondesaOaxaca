@@ -1,0 +1,69 @@
+---
+import { ArrowUpRight, Minus, Plus } from '@lucide/astro';
+import { dishPhotos } from '../data/dish-photos';
+import { copy, orderCopy, type Locale } from '../lib/i18n';
+import type { Product } from '../lib/schemas';
+import ProductPrice from './ProductPrice.astro';
+import DishPhoto from './DishPhoto.astro';
+
+interface Props {
+  locale: Locale;
+  product: Product;
+  heading: 'h3' | 'h4' | 'h5';
+  featured?: boolean;
+}
+const { product, locale, heading: Heading, featured = false } = Astro.props;
+const t = copy[locale];
+const order = orderCopy[locale];
+const name = product.name[locale];
+const searchText = [product.name.en, product.description.en, product.name.es, product.description.es].join(' ');
+const hasPhoto = Boolean(dishPhotos[product.id]);
+const canAdd = product.price && product.modifiers.length === 0;
+---
+
+<li
+  class:list={['menu-item', { 'featured-item': featured, 'has-photo': hasPhoto }]}
+  data-menu-item={product.id}
+  data-search-text={featured ? undefined : searchText}
+>
+  <div class="item-content">
+    {hasPhoto && <DishPhoto productId={product.id} {locale} placement={featured ? 'featured' : 'catalog'} />}
+    <div class="item-copy">
+      <Heading>{name}</Heading>
+      <p class="item-description">{product.description[locale]}</p>
+      {!featured && <ProductPrice {locale} price={product.price} />}
+    </div>
+  </div>
+  <div class="item-actions">
+    <div class="item-meta">
+      {featured && <ProductPrice {locale} price={product.price} />}
+      <button
+        type="button"
+        class="detail-trigger"
+        data-product-trigger={product.id}
+        aria-label={`${t.viewDetails}: ${name}`}
+        aria-haspopup="dialog"
+        aria-controls="product-detail"
+        hidden
+      >
+        <span>{t.viewDetails}</span><ArrowUpRight size={16} aria-hidden="true" />
+      </button>
+    </div>
+    {canAdd && (
+      <div class="quick-order" data-quick-order={product.id} hidden>
+        <button type="button" class="quick-add" data-quick-action="add" aria-label={`${order.add}: ${name}`}>
+          <Plus size={18} aria-hidden="true" /> <span>{order.quickAdd}</span>
+        </button>
+        <div class="quick-stepper" role="group" aria-label={`${order.quantity}: ${name}`} data-quick-stepper hidden>
+          <button type="button" class="quantity-button" data-quick-action="decrease" aria-label={order.decrease.replace('{dish}', name)}>
+            <Minus size={16} aria-hidden="true" />
+          </button>
+          <span data-quick-quantity></span>
+          <button type="button" class="quantity-button" data-quick-action="increase" aria-label={order.increase.replace('{dish}', name)}>
+            <Plus size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    )}
+  </div>
+</li>

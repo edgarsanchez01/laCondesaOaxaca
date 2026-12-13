@@ -1,0 +1,37 @@
+---
+import { ArrowDown, Store, Truck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MenuPreview from './MenuPreview.astro';
+import DishPhoto from './DishPhoto.astro';
+import { copy, type Locale } from '../lib/i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<BaseLayout {locale}>
+  <main>
+    <div class="page-shell">
+      <section class="hero" aria-labelledby="home-title">
+        <div class="hero-body">
+          <h1 id="home-title">{t.titleTop}<br /><span>{t.titleBottom}</span></h1>
+          <p>{t.intro}</p>
+          <a class="action" href="#menu">{t.order} <ArrowDown size={17} stroke-width={1.8} aria-hidden="true" /></a>
+        </div>
+        <DishPhoto productId="traditional-tlayuda" {locale} placement="hero" />
+      </section>
+      <ul class="service-strip" role="list">
+        <li class="service-mode">
+          <Truck size={24} stroke-width={1.6} aria-hidden="true" />
+          <div><strong>{t.delivery}</strong><span>{t.deliveryDetail}</span></div>
+        </li>
+        <li class="service-mode">
+          <Store size={22} stroke-width={1.6} aria-hidden="true" />
+          <div><strong>{t.pickup}</strong><span>{t.pickupDetail}</span></div>
+        </li>
+      </ul>
+    </div>
+    <MenuPreview {locale} />
+  </main>
+</BaseLayout>

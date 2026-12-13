@@ -1,0 +1,36 @@
+---
+import { dishPhotos } from '../data/dish-photos';
+import { copy, type Locale } from '../lib/i18n';
+
+interface Props {
+  productId: string;
+  locale: Locale;
+  placement: 'hero' | 'featured' | 'catalog' | 'detail';
+}
+
+const { productId, locale, placement } = Astro.props;
+const photo = dishPhotos[productId];
+const hero = placement === 'hero';
+const sizes = {
+  hero: '(min-width: 80rem) 724px, (min-width: 48rem) 58vw, 100vw',
+  featured: '(min-width: 48rem) 36vw, 112px',
+  catalog: '88px',
+  detail: '(min-width: 42rem) 640px, 100vw',
+};
+---
+
+{photo && (
+  <figure class:list={['dish-photo', `dish-photo--${placement}`]}>
+    <img
+      src={photo.small}
+      srcset={`${photo.small} ${photo.smallWidth}w, ${photo.large} ${photo.width}w`}
+      sizes={sizes[placement]}
+      width={photo.width}
+      height={photo.height}
+      alt={photo.alt[locale]}
+      loading={hero ? 'eager' : 'lazy'}
+      fetchpriority={hero ? 'high' : undefined}
+    />
+    <figcaption>{copy[locale].illustrativePhoto}<span> · © {photo.author}</span></figcaption>
+  </figure>
+)}

@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CheckoutContent from './CheckoutContent.astro';
+import type { Locale } from '../lib/i18n';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+
+<BaseLayout {locale} surface="checkout">
+  <CheckoutContent {locale} />
+</BaseLayout>
