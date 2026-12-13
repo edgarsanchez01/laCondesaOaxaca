@@ -1,12 +1,12 @@
 # Decisiones y estado — La Condesa de Oaxaca V1
 
-## B5 · Menu First (vigente)
+## B7 · Página única por idioma (vigente)
 
-Según la información comercial recibida, La Condesa de Oaxaca **no ofrece servicio a domicilio**. La V1 es un sitio informativo: la carta bilingüe tiene prioridad; Sobre La Condesa y Visítanos complementan la portada con información corroborada. El teléfono se presenta para consultas. Los precios históricos son muestras y los importes vigentes y la disponibilidad quedan por confirmar.
+El mockup aprobado sustituye «Cartel de mesa» y la separación entre portada y carta de B6. Cada portada incluye los 18 platillos; los enlaces de QR conservan sus rutas y abren `#menu` en el idioma correspondiente. Se conserva la composición del mockup con la [paleta y los ajustes vigentes](design-direction.md). Para los datos comerciales y las fotos se usan las fuentes del proyecto.
 
-B5 sustituye las decisiones anteriores sobre Ordering First, modalidades, personalización, carrito, revisión y WhatsApp. Se retiran esas funciones, su configuración y sus rutas del sitio activo. `archive/b4.1-ordering` conserva la versión anterior en Git. Siguen vigentes el alcance local no indexable, Astro SSG, la identidad visual, inglés por defecto y español secundario.
+Según la información comercial recibida, La Condesa de Oaxaca **no ofrece servicio a domicilio**. La V1 es informativa, local y no indexable, en Astro SSG, con inglés por defecto y español alternativo. El teléfono se presenta para consultas. Los precios históricos son muestras.
 
-Pendientes de revisión humana: aceptación visual y de textos, carta vigente, disponibilidad y permisos de marca e imágenes. La publicación se autoriza por separado.
+B5 retiró las funciones de pedidos, carrito y WhatsApp, su configuración y sus rutas. `archive/b4.1-ordering` conserva la versión anterior en Git. Antes de una eventual publicación siguen pendientes la carta vigente, la disponibilidad y los permisos de marca e imágenes. La publicación se autoriza por separado.
 
 ## Registro histórico · B0
 

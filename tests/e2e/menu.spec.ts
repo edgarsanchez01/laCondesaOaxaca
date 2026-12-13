@@ -3,30 +3,31 @@ import { expect, test, type Page } from '@playwright/test';
 const routes = [
   { path: '/', lang: 'en', alternate: '/es/' },
   { path: '/es/', lang: 'es', alternate: '/' },
-  { path: '/menu/', lang: 'en', alternate: '/es/menu/' },
-  { path: '/es/menu/', lang: 'es', alternate: '/menu/' },
 ];
 
 for (const locale of [
-  { home: '/', menu: '/menu/', alternate: '/es/menu/', nav: 'Main navigation', links: ['Menu', 'About', 'Visit'], language: 'Español', code: 'ES' },
-  { home: '/es/', menu: '/es/menu/', alternate: '/menu/', nav: 'Navegación principal', links: ['Menú', 'Nosotros', 'Visítanos'], language: 'English', code: 'EN' },
+  { home: '/', nav: 'Main navigation', links: ['Home', 'Menu', 'About', 'Visit'], language: 'Español' },
+  { home: '/es/', nav: 'Navegación principal', links: ['Inicio', 'Menú', 'Nosotros', 'Visítanos'], language: 'English' },
 ]) {
-  test(`B5 header layout and navigation at required widths: ${locale.nav}`, async ({ page }, testInfo) => {
-    const widths = testInfo.project.name === 'chromium-mobile' ? [320, 390] : [1366];
+  test(`header layout and navigation at required widths: ${locale.nav}`, async ({ page }, testInfo) => {
+    const mobile = testInfo.project.name === 'chromium-mobile';
+    const widths = mobile ? [320, 390] : [1366, 1920];
     for (const width of widths) {
       await page.setViewportSize({ width, height: 768 });
-      await page.goto(locale.menu);
+      await page.goto(locale.home);
       const header = page.getByRole('banner');
       const toggle = header.getByRole('button', { name: locale.nav });
       const language = header.getByRole('link', { name: locale.language });
       const nav = header.locator('nav');
       const logo = header.getByRole('link', { name: 'La Condesa de Oaxaca' });
       await expect(logo).toHaveAttribute('href', locale.home);
-      await expect(language).toHaveAttribute('href', locale.alternate);
+      await expect(language).toHaveText(locale.language);
+      await expect(language).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(language).toHaveCSS('border-top-width', '0px');
+      await expect(language.locator('svg[aria-hidden="true"]')).toHaveCount(1);
 
-      if (width === 1366) {
+      if (!mobile) {
         await expect(toggle).toBeHidden();
-        await expect(language).toHaveText(locale.language);
         await expect(nav).toBeVisible();
         for (const name of locale.links) await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
         continue;
@@ -34,16 +35,17 @@ for (const locale of [
 
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).toBeHidden();
-      await expect(language).toHaveText(locale.code);
       const closed = (await header.boundingBox())!;
       const logoBox = (await logo.boundingBox())!;
       const languageBox = (await language.boundingBox())!;
+      const switchBox = (await header.locator('.language-switch').boundingBox())!;
       const toggleBox = (await toggle.boundingBox())!;
       expect(closed.height).toBeLessThan(70);
-      expect(logoBox.x + logoBox.width).toBeLessThan(languageBox.x);
-      expect(languageBox.x + languageBox.width).toBeLessThanOrEqual(toggleBox.x);
-      expect(languageBox.y).toBeCloseTo(logoBox.y);
-      expect(toggleBox.y).toBeCloseTo(logoBox.y);
+      expect(logoBox.x + logoBox.width).toBeLessThan(switchBox.x);
+      expect(switchBox.x + switchBox.width).toBeLessThanOrEqual(toggleBox.x);
+      expect(languageBox.y + languageBox.height / 2).toBeCloseTo(logoBox.y + logoBox.height / 2, 0);
+      expect(languageBox.width).toBeGreaterThanOrEqual(44);
+      expect(languageBox.height).toBeGreaterThanOrEqual(44);
       expect(toggleBox.x + toggleBox.width).toBeLessThanOrEqual(width);
       expect(toggleBox.width).toBeGreaterThanOrEqual(44);
       expect(toggleBox.height).toBeGreaterThanOrEqual(44);
@@ -65,11 +67,8 @@ for (const locale of [
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).toBeHidden();
 
-      await language.click();
-      await expect(page).toHaveURL(locale.alternate);
-      await page.goto(locale.home);
       await toggle.click();
-      await nav.getByRole('link', { name: locale.links[1], exact: true }).click();
+      await nav.getByRole('link', { name: locale.links[2], exact: true }).click();
       await expect(page).toHaveURL(`${locale.home}#about`);
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
       await expect(nav).toBeHidden();
@@ -79,24 +78,29 @@ for (const locale of [
 }
 
 async function openMobileNavigation(page: Page) {
-  const toggle = page.getByRole('banner').getByRole('button');
+  const toggle = page.locator('.mobile-menu-toggle');
   if (await toggle.isVisible()) await toggle.click();
 }
 
-test('B5 landing leads to the menu', async ({ page }) => {
+test('hero leads to the single full catalog on the same page', async ({ page }) => {
   for (const { path, lang } of routes.filter(({ path }) => !path.includes('menu'))) {
     const en = lang === 'en';
     await page.goto(path);
-    const explore = page.getByRole('link', { name: en ? 'Explore our menu' : 'Explora nuestro menú' });
+    const explore = page.getByRole('link', { name: en ? 'Explore the menu' : 'Explora el menú' });
     await expect(explore).toBeInViewport();
+    await expect(page.getByRole('searchbox')).toHaveCount(1);
+    await expect(page.locator('[data-menu-item]')).toHaveCount(18);
+    await expect(page.locator('.hero').getByRole('link', { name: en ? 'Visit us' : 'Visítanos', exact: true }))
+      .toHaveAttribute('href', '#visit');
     await explore.focus();
     await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`${path}#menu`);
     await expect(page.locator('#menu')).toBeFocused();
     await expect(page.getByRole('navigation', { name: en ? 'Menu categories' : 'Categorías del menú' })).toBeInViewport();
   }
 });
 
-test('B5 About and Visit show credited photography and contact actions', async ({ page }, testInfo) => {
+test('About and Visit show credited photography and contact actions', async ({ page }, testInfo) => {
   const widths = testInfo.project.name === 'chromium-mobile' ? [320, 390] : [1366];
   for (const width of widths) {
     await page.setViewportSize({ width, height: 768 });
@@ -118,7 +122,7 @@ test('B5 About and Visit show credited photography and contact actions', async (
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       const photoBox = (await photo.boundingBox())!;
       const titleBox = (await about.getByRole('heading').boundingBox())!;
-      if (width === 1366) expect(photoBox.x).toBeGreaterThan(titleBox.x + titleBox.width);
+      if (width === 1366) expect(photoBox.x).toBeGreaterThan(titleBox.x);
       else expect(photoBox.y).toBeGreaterThan(titleBox.y + titleBox.height);
 
       await openMobileNavigation(page);
@@ -128,7 +132,7 @@ test('B5 About and Visit show credited photography and contact actions', async (
       await expect(visit.locator('address')).toContainText('146 W 10th St, Ste B');
       await expect(visit.locator('address')).toContainText('(562) 726-1174');
       const directions = visit.getByRole('link', { name: en ? 'Get directions' : 'Cómo llegar', exact: true });
-      const call = visit.getByRole('link', { name: en ? 'Call' : 'Llamar', exact: true });
+      const call = visit.getByRole('link', { name: en ? /^Call:/ : /^Llamar:/ });
       await expect(directions).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/search\/\?/);
       await expect(call).toHaveAttribute('href', 'tel:+15627261174');
       for (const action of [directions, call]) {
@@ -139,40 +143,57 @@ test('B5 About and Visit show credited photography and contact actions', async (
   }
 });
 
-test('both locales have a complete menu without horizontal page overflow', async ({ page }, testInfo) => {
-  const widths = testInfo.project.name === 'chromium-mobile' ? [320, 390] : [1366];
+test('both localized home pages fit the viewport and present the full catalog', async ({ page }, testInfo) => {
+  const mobile = testInfo.project.name === 'chromium-mobile';
+  const widths = mobile ? [320, 390] : [1366, 1920];
   for (const width of widths) {
     await page.setViewportSize({ width, height: width === 320 ? 760 : width === 390 ? 844 : 768 });
     for (const route of routes) {
       expect((await page.goto(route.path))?.status()).toBe(200);
       await expect(page.locator('html')).toHaveAttribute('lang', route.lang);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-      await expect(page.locator('.language-link')).toHaveAttribute('href', route.alternate);
-      await expect(page.locator('.menu-categories [data-menu-item]')).toHaveCount(18);
+      await expect(page.getByRole('banner').getByRole('link', { name: /^(Español|English)$/ })).toHaveAttribute('href', route.alternate);
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      if (!mobile) {
+        const shells = await page.locator('.header-inner, .hero-inner, .menu-categories, .about-inner, .visit-inner, .footer-inner')
+          .evaluateAll((elements) => elements.map((element) => ({ x: element.getBoundingClientRect().x, width: element.getBoundingClientRect().width })));
+        expect(shells).toHaveLength(6);
+        expect(shells[0].width).toBeGreaterThanOrEqual(width === 1366 ? 1250 : 1280);
+        expect(shells[0].width).toBeLessThanOrEqual(1440);
+        for (const shell of shells) {
+          expect(shell.x).toBeCloseTo(shells[0].x, 0);
+          expect(shell.width).toBeCloseTo(shells[0].width, 0);
+        }
+      }
       await expect(page.locator('form, select, input:not([type="search"]), a[href*="wa.me"], a[href*="checkout"]')).toHaveCount(0);
       await expect(page.getByRole('button', { name: /carrito|cart|agregar|^add\b|quantity|cantidad/i })).toHaveCount(0);
       await expect(page.locator('.credit a[href^="https://creativecommons.org/licenses/by-sa/"]')).toHaveCount(2);
       await expect(page.locator('.site-footer')).toContainText(route.lang === 'en' ? 'Unofficial commercial demo' : 'Demo comercial no oficial');
+      await expect(page.locator('.hero img')).toBeInViewport();
+      await expect(page.locator('.hero .action').first()).toBeInViewport();
+
+      await expect(page.locator('[data-menu-item]')).toHaveCount(18);
+      await expect(page.locator('.category-nav a')).toHaveCount(5);
+      await expect(page.locator('[data-category] > h3')).toHaveText(route.lang === 'en'
+        ? ['Oaxacan Specialties', 'Antojitos', 'Tacos, Tortas & Burritos', 'Breakfast & Soups', 'Drinks']
+        : ['Especialidades oaxaqueñas', 'Antojitos', 'Tacos, tortas y burritos', 'Desayuno y caldos', 'Bebidas']);
       const tlayuda = page.locator('.menu-categories [data-menu-item="traditional-tlayuda"]');
       await expect(tlayuda).toContainText('$21.99');
       await expect(tlayuda).toContainText(route.lang === 'en' ? 'Sample price' : 'Precio de muestra');
-      const category = page.getByRole('navigation', { name: route.lang === 'es' ? 'Categorías del menú' : 'Menu categories' });
-      const bounds = await category.boundingBox();
-      expect(bounds?.y).toBeLessThan(page.viewportSize()!.height);
-      if (route.path === '/' || route.path === '/es/') {
-        await expect(page.locator('.hero img')).toBeInViewport();
-        await expect(page.locator('.hero .action')).toBeInViewport();
-      }
+      await tlayuda.scrollIntoViewIfNeeded();
+      const box = (await tlayuda.boundingBox())!;
+      const next = (await page.locator('[data-menu-item="mole-negro"]').boundingBox())!;
+      if (!mobile) expect(next.x).toBeGreaterThan(box.x);
+      else expect(next.y).toBeGreaterThan(box.y);
     }
   }
 });
 
-test('B5 Visit map is lazy, localized and placed after contact on mobile', async ({ page }, testInfo) => {
+test('Visit map is lazy, localized and placed after contact on mobile', async ({ page }, testInfo) => {
   const mobile = testInfo.project.name === 'chromium-mobile';
   await page.route('https://www.google.com/maps?**', (route) => route.abort());
-  for (const width of mobile ? [320, 390] : [1366]) {
+  for (const width of mobile ? [320, 390] : [1366, 1920]) {
     await page.setViewportSize({ width, height: 768 });
     for (const [path, lang, title] of [
       ['/', 'en', 'Google Maps: La Condesa de Oaxaca Restaurant location'],
@@ -184,8 +205,14 @@ test('B5 Visit map is lazy, localized and placed after contact on mobile', async
       await expect(frame).toHaveAttribute('loading', 'lazy');
       const bounds = (await visit.locator('address').boundingBox())!;
       const map = (await frame.boundingBox())!;
-      if (mobile) expect(map.y).toBeGreaterThan(bounds.y + bounds.height);
-      else expect(map.x).toBeGreaterThan(bounds.x + bounds.width);
+      const contact = (await visit.locator('.visit-contact').boundingBox())!;
+      if (mobile) {
+        expect(map.y).toBeGreaterThan(bounds.y + bounds.height);
+        expect(map.width).toBeCloseTo(contact.width, 0);
+      } else {
+        expect(map.x).toBeGreaterThan(bounds.x + bounds.width);
+        expect(map.width).toBeGreaterThan(contact.width);
+      }
       expect(map.x + map.width).toBeLessThanOrEqual(width);
 
       const url = new URL((await frame.getAttribute('src'))!);
@@ -197,7 +224,7 @@ test('B5 Visit map is lazy, localized and placed after contact on mobile', async
   }
 });
 
-test('B5 footer links to the correct locale and lists only verified social profiles', async ({ page }, testInfo) => {
+test('footer links to the correct locale and lists only verified social profiles', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: testInfo.project.name === 'chromium-mobile' ? 320 : 1366, height: 768 });
   for (const { path, lang } of routes) {
     await page.goto(path);
@@ -205,12 +232,11 @@ test('B5 footer links to the correct locale and lists only verified social profi
     const en = lang === 'en';
     const home = en ? '/' : '/es/';
     const nav = footer.getByRole('navigation', { name: en ? 'Explore' : 'Explora' });
-    await expect(footer.getByRole('heading', { name: 'La Condesa de Oaxaca', exact: true })).toBeVisible();
-    await expect(nav.getByRole('link', { name: en ? 'Menu' : 'Menú', exact: true })).toHaveAttribute('href', `${home}menu/`);
-    await expect(nav.getByRole('link', { name: en ? 'About' : 'Nosotros' })).toHaveAttribute('href', `${home}#about`);
-    await expect(nav.getByRole('link', { name: en ? 'Visit' : 'Visítanos' })).toHaveAttribute('href', `${home}#visit`);
-    await expect(footer.locator('address')).toContainText('146 W 10th St, Ste B');
-    await expect(footer.locator('address a')).toHaveAttribute('href', 'tel:+15627261174');
+    await expect(footer.getByRole('link', { name: 'La Condesa de Oaxaca', exact: true })).toHaveAttribute('href', home);
+    await expect(nav.getByRole('link', { name: en ? 'Menu' : 'Menú', exact: true })).toHaveAttribute('href', '#menu');
+    await expect(nav.getByRole('link', { name: en ? 'About' : 'Nosotros' })).toHaveAttribute('href', '#about');
+    await expect(nav.getByRole('link', { name: en ? 'Visit' : 'Visítanos' })).toHaveAttribute('href', '#visit');
+    await expect(footer.locator('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+15627261174');
     await expect(footer.getByRole('link', { name: 'Instagram', exact: true }))
       .toHaveAttribute('href', 'https://www.instagram.com/condesaoaxaca/');
     await expect(footer.getByRole('link', { name: 'Facebook', exact: true })).toHaveCount(0);
@@ -220,53 +246,133 @@ test('B5 footer links to the correct locale and lists only verified social profi
   }
 });
 
-test('B5 header links lead to the equivalent surface and landing sections', async ({ page }) => {
-  await page.goto('/menu/');
-  const header = page.getByRole('banner');
-  await header.getByRole('link', { name: 'Español' }).click();
-  await expect(page).toHaveURL('/es/menu/');
-  await openMobileNavigation(page);
-  await header.getByRole('link', { name: 'Nosotros', exact: true }).click();
-  await expect(page).toHaveURL('/es/#about');
-  await header.getByRole('link', { name: 'English' }).click();
-  await expect(page).toHaveURL('/');
-  await openMobileNavigation(page);
-  await header.getByRole('link', { name: 'Menu', exact: true }).click();
-  await expect(page).toHaveURL('/menu/');
-  await openMobileNavigation(page);
-  await header.getByRole('link', { name: 'Visit', exact: true }).click();
-  await expect(page).toHaveURL('/#visit');
+test('language link stays on Home after scrolling back from a menu anchor', async ({ page }) => {
+  for (const { path, alternate, lang } of routes) {
+    await page.goto(`${path}#menu`);
+    const link = page.getByRole('banner').locator('.language-switch a:visible');
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(page.locator('.site-nav [aria-current="location"]')).toHaveAttribute('href', path);
+    await link.click();
+    await expect(page).toHaveURL(alternate);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.getByRole('banner').getByRole('link', { name: lang === 'en' ? 'English' : 'Español', exact: true })).toBeVisible();
+  }
 });
 
-test('searches the whole catalog across languages and restores it on clear or category jump', async ({ page }) => {
-  await page.goto('/es/menu/');
+test('language link restores the reading position in the visible section', async ({ page }) => {
+  await page.route('https://www.google.com/maps?**', (route) => route.abort());
+  const menuProgress = (page: Page) => page.locator('.menu-catalog').evaluate((section) => {
+    const { top, height } = section.getBoundingClientRect();
+    return (innerHeight * 0.45 - top) / height;
+  });
+
+  for (const { path, alternate } of routes) {
+    await page.goto(`${path}#antojitos`);
+    await page.locator('.menu-catalog').evaluate((section) => {
+      const { top, height } = section.getBoundingClientRect();
+      scrollBy(0, top + height * 0.62 - innerHeight * 0.45);
+    });
+    const progress = await menuProgress(page);
+    await expect(page.locator('.site-nav [aria-current="location"]')).toHaveAttribute('href', '#menu');
+    const link = page.getByRole('banner').locator('.language-switch a:visible');
+    // Keyboard activation without moving the reading viewport to the non-sticky header.
+    await link.evaluate((element) => (element as HTMLAnchorElement).focus({ preventScroll: true }));
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`${alternate}#menu`);
+    await expect.poll(async () => Math.abs((await menuProgress(page)) - progress)).toBeLessThan(0.025);
+  }
+});
+
+test('header indicator follows scrolling even after a menu click', async ({ page }) => {
+  const nav = page.locator('.site-nav');
+  const active = nav.locator('[aria-current="location"]');
+  const indicator = (href: string) => nav.locator(`[href="${href}"]`).evaluate((link) =>
+    getComputedStyle(link, '::after').opacity);
+
+  for (const { path } of routes) {
+    await page.goto(path);
+    await openMobileNavigation(page);
+    await nav.locator('[href="#menu"]').click();
+    await expect(page).toHaveURL(`${path}#menu`);
+    await expect(active).toHaveAttribute('href', '#menu');
+
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(active).toHaveAttribute('href', path);
+    await expect.poll(() => indicator(path)).toBe('1');
+    await expect.poll(() => indicator('#menu')).toBe('0');
+
+    await page.locator('#about').evaluate((heading) => scrollBy(0, heading.getBoundingClientRect().top - innerHeight * 0.35));
+    await expect(active).toHaveAttribute('href', '#about');
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(active).toHaveAttribute('href', '#visit');
+    await expect(page).toHaveURL(`${path}#menu`);
+  }
+});
+
+test('menu heading keeps a compact keyboard focus outline without showing it after a pointer click', async ({ page }) => {
+  await page.goto('/');
+  const heading = page.locator('#menu');
+  const explore = page.getByRole('link', { name: 'Explore the menu' });
+  await explore.click();
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style', 'none');
+  await page.goto('/');
+  await explore.press('Enter');
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style', 'solid');
+  expect(await heading.evaluate((element) => element.clientWidth < element.parentElement!.clientWidth)).toBe(true);
+});
+
+test('searches across languages and keeps matches in their categories', async ({ page }) => {
+  await page.goto('/es/#menu');
   const search = page.getByRole('searchbox', { name: 'Buscar en el menú' });
   const results = page.locator('.menu-categories [data-menu-item]:visible');
+  const headings = page.locator('[data-category]:visible > h3');
   await search.fill('   MaIZ  ');
   await expect(results).toHaveCount(1);
   await expect(results.first()).toContainText('Memelas');
+  await expect(headings).toHaveText(['Antojitos']);
+  await expect(page.locator('.category-nav').getByRole('link')).toHaveText(['Antojitos']);
   await search.fill('BLACK mole');
   await expect(results).toHaveCount(1);
   await expect(results.first()).toContainText('Mole negro');
+  await expect(headings).toHaveText(['Especialidades oaxaqueñas']);
+  await search.fill('mole');
+  await expect(results).toHaveCount(4);
+  await expect(headings).toHaveText(['Especialidades oaxaqueñas', 'Antojitos']);
+  await page.getByRole('link', { name: 'Antojitos', exact: true }).click();
+  await expect(page).toHaveURL('/es/#antojitos');
+  await expect(search).toHaveValue('mole');
+  await expect(results).toHaveCount(4);
   await search.fill('zzzzz');
   await expect(results).toHaveCount(0);
+  await expect(headings).toHaveCount(0);
   await expect(page.locator('[data-search-status]')).toContainText('No encontramos platillos');
   await page.getByRole('button', { name: 'Borrar búsqueda' }).click();
   await expect(search).toBeFocused();
   await expect(results).toHaveCount(18);
+  await expect(headings).toHaveCount(5);
+});
 
-  await search.fill('memelas');
-  await page.getByRole('link', { name: 'Bebidas', exact: true }).click();
-  await expect(page).toHaveURL(/#drinks$/);
-  await expect(search).toHaveValue('');
-  await expect(results).toHaveCount(18);
-  await expect(page.locator('#drinks')).toBeFocused();
-  await expect(page.getByRole('link', { name: 'Bebidas', exact: true })).toHaveAttribute('aria-current', 'location');
+test('category anchors keep the full catalog and the navigation sticks only inside it', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 540 });
+  await page.goto('/es/#menu');
+  const nav = page.getByRole('navigation', { name: 'Categorías del menú' });
+  await nav.getByRole('link', { name: 'Antojitos', exact: true }).click();
+  await expect(page).toHaveURL('/es/#antojitos');
+  const target = page.locator('#antojitos');
+  await expect(target).toBeFocused();
+  await expect(page.locator('[data-menu-item]:visible')).toHaveCount(18);
+  const distanceFromTop = () => nav.evaluate((element) => element.getBoundingClientRect().top);
+  await expect.poll(distanceFromTop).toBeCloseTo(0, 0);
+  expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual((await nav.boundingBox())!.height);
+  await page.locator('#about').evaluate((element) => element.scrollIntoView());
+  await expect.poll(async () => (await nav.boundingBox())!.y + (await nav.boundingBox())!.height).toBeLessThanOrEqual(0);
 });
 
 test('detail is modal, restores focus and distinguishes sample from unknown prices', async ({ page }, testInfo) => {
-  await page.goto('/');
-  const trigger = page.locator('.featured-section').getByRole('button', { name: 'View details: Traditional Tlayuda' });
+  await page.goto('/#menu');
+  const trigger = page.getByRole('button', { name: 'View details: Traditional Tlayuda' });
   await trigger.focus();
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Traditional Tlayuda' });
@@ -300,20 +406,43 @@ test('detail is modal, restores focus and distinguishes sample from unknown pric
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('B5 header keeps links available without JavaScript', async ({ page }) => {
+  test('QR routes automatically redirect to the localized catalog without scripts or duplicate content', async ({ page, request }) => {
+    for (const [from, to] of [['/menu/', '/#menu'], ['/es/menu/', '/es/#menu']]) {
+      const html = await (await request.get(from)).text();
+      expect(html).toContain(`content="0;url=${to}"`);
+      expect(html).toContain('noindex, nofollow');
+      expect(html).not.toContain('data-menu-item');
+      await page.goto(from);
+      await expect(page).toHaveURL(to);
+      await expect(page.locator('[data-menu-item]:visible')).toHaveCount(18);
+    }
+  });
+
+  test('header keeps links available without JavaScript', async ({ page }) => {
+    await page.route('https://www.google.com/maps?**', (route) => route.abort());
     await page.setViewportSize({ width: 320, height: 760 });
-    await page.goto('/es/menu/');
+    await page.goto('/es/');
     const header = page.getByRole('banner');
     await expect(header.getByRole('button')).toHaveCount(0);
     await expect(header.getByRole('link', { name: 'Menú', exact: true })).toBeVisible();
-    await expect(header.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/menu/');
-    await header.getByRole('link', { name: 'Visítanos', exact: true }).click();
+    const spanishToEnglish = header.getByRole('link', { name: 'English', exact: true });
+    const englishToSpanish = header.getByRole('link', { name: 'Español', exact: true });
+    const anchors = await page.locator('.category-nav a').evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).hash));
+    for (const fragment of ['', '#main', '#menu', '#about', ...anchors, '#visit']) {
+      await page.goto(`/es/${fragment}`, { waitUntil: 'domcontentloaded' });
+      await expect(spanishToEnglish).toHaveAttribute('href', `/${fragment}`);
+    }
+    await spanishToEnglish.click();
+    await expect(page).toHaveURL('/#visit');
+    await englishToSpanish.press('Enter');
     await expect(page).toHaveURL('/es/#visit');
   });
 
-  test('the catalog and category links work on all routes', async ({ page }) => {
-    for (const { path, lang } of routes) {
+  test('landing links, catalog and category links work without JavaScript', async ({ page }) => {
+    for (const { path, lang } of routes.filter(({ path }) => !path.includes('menu'))) {
       await page.goto(path);
+      await page.getByRole('link', { name: lang === 'en' ? 'Explore the menu' : 'Explora el menú' }).click();
+      await expect(page).toHaveURL(`${path}#menu`);
       await expect(page.locator('.menu-categories [data-menu-item]:visible')).toHaveCount(18);
       await expect(page.getByRole('searchbox')).toHaveCount(0);
       await expect(page.locator('[data-product-trigger]:visible')).toHaveCount(0);

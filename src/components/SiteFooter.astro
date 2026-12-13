@@ -1,49 +1,39 @@
 ---
-import { ArrowUpRight } from '@lucide/astro';
-import { copy, homePaths, menuPaths, type Locale } from '../lib/i18n';
+import { Phone } from '@lucide/astro';
+import { copy, homePaths, type Locale } from '../lib/i18n';
 import { dishPhotos } from '../data/dish-photos';
 import { site } from '../lib/data';
+import Wordmark from './Wordmark.astro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
 const home = homePaths[locale];
 const { business, officialSocial } = site;
-const socialLinks = [
-  { name: 'Instagram', url: officialSocial.instagram },
-  { name: 'Facebook', url: officialSocial.facebook },
-].filter(({ url }) => url !== null);
 ---
 
 <footer class="site-footer">
-  <div class="page-shell footer-inner">
-    <div class="footer-identity">
-      <h2 class="footer-brand">La Condesa de Oaxaca</h2>
-      <p>{t.footerCuisine}</p>
-      <p class="footer-notice">{t.demoNotice}</p>
-    </div>
-    <nav class="footer-nav" aria-labelledby="footer-nav-title">
-      <h2 id="footer-nav-title" class="footer-heading">{t.footerExplore}</h2>
+  <div class="content-shell footer-inner">
+    <Wordmark {locale} />
+    <nav class="footer-nav" aria-label={t.footerExplore}>
       <ul>
-        <li><a href={menuPaths[locale]}>{t.menu}</a></li>
-        <li><a href={`${home}#about`}>{t.about}</a></li>
-        <li><a href={`${home}#visit`}>{t.visit}</a></li>
+        <li><a href={home}>{t.home}</a></li>
+        <li><a href="#menu">{t.menu}</a></li>
+        <li><a href="#about">{t.about}</a></li>
+        <li><a href="#visit">{t.visit}</a></li>
       </ul>
     </nav>
     <div class="footer-contact">
-      <h2 class="footer-heading">{t.footerContact}</h2>
-      <address>
-        {business.street}<br />
-        {business.city}, {business.region} {business.postalCode}<br />
-        <a href={`tel:${business.phone}`}>{business.phoneDisplay}</a>
-      </address>
-      {socialLinks.length > 0 && (
-        <ul class="footer-social">
-          {socialLinks.map(({ name, url }) => (
-            <li><a href={url}>{name} <ArrowUpRight size={14} aria-hidden="true" /></a></li>
-          ))}
-        </ul>
+      {officialSocial.instagram && (
+        <a href={officialSocial.instagram} aria-label="Instagram">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+            <circle cx="12" cy="12" r="4.2" />
+            <circle cx="17.6" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
       )}
+      <a href={`tel:${business.phone}`} aria-label={`${t.call}: ${business.phoneDisplay}`}><Phone size={22} aria-hidden="true" /></a>
     </div>
     <div class="credit">
       <p>{t.imageCredit}:</p>
@@ -55,6 +45,7 @@ const socialLinks = [
           </li>
         ))}
       </ul>
+      <p class="footer-notice">{t.demoNotice}</p>
     </div>
   </div>
 </footer>

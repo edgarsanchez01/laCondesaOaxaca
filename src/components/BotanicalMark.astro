@@ -1,0 +1,17 @@
+---
+interface Props { class?: string; sprig?: boolean }
+const { class: className, sprig = false } = Astro.props;
+const branch = 'M2 0C7-4 11-3 15 0C11 3 7 4 2 0ZM7-3C8-8 12-10 15-9C14-5 11-3 7-3ZM7 3C11 3 14 5 15 9C12 10 8 8 7 3Z';
+---
+
+<svg class={className} viewBox={sprig ? '0 -10 18 20' : '-16 -16 32 32'} fill="currentColor" aria-hidden="true">
+  <path d={branch} />
+  {!sprig && (
+    <>
+      <path d={branch} transform="rotate(90)" />
+      <path d={branch} transform="rotate(180)" />
+      <path d={branch} transform="rotate(270)" />
+      <circle r="1.7" />
+    </>
+  )}
+</svg>

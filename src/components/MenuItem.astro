@@ -1,6 +1,5 @@
 ---
-import { ArrowUpRight } from '@lucide/astro';
-import { dishPhotos } from '../data/dish-photos';
+import { ChevronRight } from '@lucide/astro';
 import { copy, type Locale } from '../lib/i18n';
 import type { Product } from '../lib/schemas';
 import ProductPrice from './ProductPrice.astro';
@@ -9,38 +8,35 @@ import DishPhoto from './DishPhoto.astro';
 interface Props {
   locale: Locale;
   product: Product;
-  heading: 'h3' | 'h4' | 'h5';
-  featured?: boolean;
 }
-const { product, locale, heading: Heading, featured = false } = Astro.props;
+const { product, locale } = Astro.props;
 const t = copy[locale];
 const name = product.name[locale];
 const searchText = [product.name.en, product.description.en, product.name.es, product.description.es].join(' ');
-const hasPhoto = Boolean(dishPhotos[product.id]);
 ---
 
 <li
-  class:list={['menu-item', { 'featured-item': featured, 'has-photo': hasPhoto }]}
+  class="menu-item"
   data-menu-item={product.id}
-  data-search-text={featured ? undefined : searchText}
+  data-search-text={searchText}
 >
-  <div class="item-copy">
-    <Heading>{name}</Heading>
-    <p class="item-description">{product.description[locale]}</p>
-  </div>
-  {hasPhoto && <DishPhoto productId={product.id} {locale} placement={featured ? 'featured' : 'catalog'} />}
-  <div class="item-meta">
+  <DishPhoto productId={product.id} {locale} placement="catalog" />
+  <div class="item-body">
+    <div>
+      <h4>{name}</h4>
+      <p class="item-description">{product.description[locale]}</p>
+    </div>
     <ProductPrice {locale} price={product.price} />
-    <button
-      type="button"
-      class="detail-trigger"
-      data-product-trigger={product.id}
-      aria-label={`${t.viewDetails}: ${name}`}
-      aria-haspopup="dialog"
-      aria-controls="product-detail"
-      hidden
-    >
-      <span>{t.viewDetails}</span><ArrowUpRight size={15} aria-hidden="true" />
-    </button>
   </div>
+  <button
+    type="button"
+    class="detail-trigger"
+    data-product-trigger={product.id}
+    aria-label={`${t.viewDetails}: ${name}`}
+    aria-haspopup="dialog"
+    aria-controls="product-detail"
+    hidden
+  >
+    <ChevronRight size={20} aria-hidden="true" />
+  </button>
 </li>

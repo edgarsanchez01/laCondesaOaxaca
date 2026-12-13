@@ -48,3 +48,20 @@ Según la información comercial recibida, el restaurante no ofrece servicio a d
 - Pendiente de revisión humana: aceptación visual y de textos, precios y disponibilidad actuales y permisos para fotos propias antes de una eventual publicación.
 
 **B5 implementado y verificado localmente el 2026-12-13.**
+
+## B6 — Landing & Menu Experience
+
+- [x] Portada EN/ES con fotografía de tlayuda, enlaces a la carta y a Visítanos, tres especialidades y sección Nosotros con fotografía de mole negro. Se conservan el mapa interactivo, el contacto, el Instagram corroborado, los créditos y el aviso de demo.
+- [x] Carta independiente EN/ES con 18 platillos en cinco categorías, sin filas duplicadas. Búsqueda bilingüe, navegación por categoría, detalles accesibles y lectura del catálogo sin JavaScript.
+- [x] Revisión visual de las cuatro rutas a 320, 390 y 1366 px, sin desbordamiento horizontal. Comprobados navegación, cambio de idioma, enlaces, búsqueda, categorías, detalle y controles del mapa real en ambos idiomas.
+- [x] `npm run check` sin diagnósticos, Vitest 15/15, build estático de cuatro rutas y Playwright 24/24 en Chromium de escritorio y móvil.
+
+**B6 implementado y verificado localmente el 2026-12-13.** Precios vigentes, disponibilidad y permisos para usar fotos del negocio siguen pendientes de confirmación antes de una eventual publicación.
+
+## B7 — Rediseño definitivo
+
+- El mockup aprobado el 2026-12-13 sustituye la propuesta «Cartel de mesa». Cada portada reúne hero, carta completa, Nuestra esencia, Visítanos y pie. Las rutas de QR redirigen al ancla localizada de la carta.
+- Se conservan datos, fotografías ilustrativas con créditos, búsqueda bilingüe, filtro por las cinco categorías, diálogo accesible y catálogo legible sin JavaScript. El alcance sigue siendo local, informativo y no indexable.
+- Verificación local: `npm run check` sin diagnósticos, build de cuatro rutas estáticas, Vitest 15/15 y Playwright 26/26 en Chromium. Revisión visual en inglés y español a 320, 390 y 1366 px, sin desbordamiento horizontal; mapa real visible en ambos idiomas.
+
+**Refinamiento visual · 2026-12-13.** Paleta cálida en borgoña, terracota y crema; cambio directo EN/ES con conservación de anclas; contenedores alineados de hasta 1408 px y mapa ampliado en escritorio. Revisión local en ambos idiomas a 320, 390, 1366 y 1920 px. El mapa móvil llenó su marco tras cargar.

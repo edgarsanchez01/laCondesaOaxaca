@@ -1,10 +1,12 @@
 ---
-import { ArrowDown, ArrowUpRight, Phone } from '@lucide/astro';
+import { ArrowRight, MapPin, Phone, Route, Utensils } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import MenuPreview from './MenuPreview.astro';
+import BotanicalMark from './BotanicalMark.astro';
 import DishPhoto from './DishPhoto.astro';
+import MenuCatalog from './MenuCatalog.astro';
 import { copy, type Locale } from '../lib/i18n';
 import { site } from '../lib/data';
+import '../styles/landing.css';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -15,41 +17,52 @@ const query = encodeURIComponent(`${business.name}, ${business.street}, ${locati
 ---
 
 <BaseLayout {locale}>
-  <main>
-    <div class="page-shell">
-      <section class="hero" aria-labelledby="home-title">
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="home-title">
+      <DishPhoto productId="traditional-tlayuda" {locale} placement="hero" />
+      <div class="content-shell hero-inner">
         <div class="hero-body">
-          <h1 id="home-title">{t.titleTop}<br /><span>{t.titleBottom}</span></h1>
-          <p>{t.intro}</p>
-          <a class="action" href="#menu">{t.exploreMenu} <ArrowDown size={17} stroke-width={1.8} aria-hidden="true" /></a>
+          <p class="hero-cuisine">{t.cuisine}</p>
+          <h1 id="home-title">{t.titleTop}{' '}<span>{t.titleBottom}</span></h1>
+          <p class="hero-intro">{t.intro}</p>
         </div>
-        <DishPhoto productId="traditional-tlayuda" {locale} placement="hero" />
-      </section>
-    </div>
-    <MenuPreview {locale} />
-    <div class="page-shell restaurant-info">
-      <section class="restaurant-about" aria-labelledby="about">
+        <div class="hero-actions">
+          <a class="action" href="#menu">
+            <Utensils size={18} aria-hidden="true" /> {t.exploreMenu} <ArrowRight size={17} aria-hidden="true" />
+          </a>
+          <a class="action action-outline" href="#visit"><MapPin size={18} aria-hidden="true" /> {t.visitUs}</a>
+        </div>
+      </div>
+    </section>
+
+    <MenuCatalog {locale} />
+
+    <section class="restaurant-about" aria-labelledby="about">
+      <BotanicalMark class="about-ornament" />
+      <div class="content-shell about-inner">
         <div class="about-copy">
           <h2 id="about" tabindex="-1">{t.aboutTitle}</h2>
-          <p class="about-lead">{t.aboutLead}</p>
           <p>{t.aboutText}</p>
         </div>
         <DishPhoto productId="mole-negro" {locale} placement="about" />
-      </section>
-      <section class="visit" aria-labelledby="visit">
+      </div>
+    </section>
+
+    <section class="visit" aria-labelledby="visit">
+      <div class="content-shell visit-inner">
         <div class="visit-contact">
-          <h2 id="visit" tabindex="-1">{t.visitTitle}</h2>
-          <address>
-            <strong>{business.street}</strong>
-            <span>{location}</span>
-            <span class="visit-phone" id="visit-phone">{business.phoneDisplay}</span>
-          </address>
+          <h2 id="visit" tabindex="-1"><MapPin size={29} aria-hidden="true" /> {t.visitTitle}</h2>
+          <p>{t.visitIntro}</p>
           <div class="visit-actions">
+            <address>
+              <MapPin size={17} aria-hidden="true" />
+              <span>{business.street}<br />{location}</span>
+              <a href={`tel:${business.phone}`} aria-label={`${t.call}: ${business.phoneDisplay}`}>
+                <Phone size={17} aria-hidden="true" /> {business.phoneDisplay}
+              </a>
+            </address>
             <a class="action" href={`https://www.google.com/maps/search/?api=1&query=${query}`}>
-              {t.directions} <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
-            <a class="action visit-call" href={`tel:${business.phone}`} aria-describedby="visit-phone">
-              <Phone size={16} aria-hidden="true" /> {t.call}
+              <Route size={17} aria-hidden="true" /> {t.directions}
             </a>
           </div>
         </div>
@@ -61,7 +74,7 @@ const query = encodeURIComponent(`${business.name}, ${business.street}, ${locati
           referrerpolicy="strict-origin-when-cross-origin"
           allowfullscreen
         ></iframe>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 </BaseLayout>

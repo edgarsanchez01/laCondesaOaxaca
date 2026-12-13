@@ -1,52 +1,74 @@
 ---
-import { Menu, X } from '@lucide/astro';
-import { copy, homePaths, menuPaths, surfacePaths, type Locale, type Surface } from '../lib/i18n';
+import { Globe, Menu, X } from '@lucide/astro';
+import { menu } from '../lib/data';
+import { copy, homePaths, type Locale } from '../lib/i18n';
+import Wordmark from './Wordmark.astro';
 
-interface Props { locale: Locale; surface: Surface }
-const { locale, surface } = Astro.props;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
 const t = copy[locale];
 const alternate = locale === 'en' ? 'es' : 'en';
-const paths = surfacePaths[surface];
 const languageName = alternate === 'es' ? 'Español' : 'English';
+const anchors = ['main', 'home-title', 'menu', 'about', 'visit', ...menu.categories.map(({ id }) => id)];
+// The fragment is unavailable at build time. Show only the matching native link with :target.
+const activeTarget = (id: string) => `body:has([id="${id}"]:target) .language-switch:not([data-enhanced])`;
+const languageStyles = `
+  html[data-restoring-language-position] { visibility: hidden; }
+  ${anchors.map((id) => `${activeTarget(id)} [data-language-anchor=""]`).join(',\n')} { display: none; }
+  ${anchors.map((id) => `${activeTarget(id)} [data-language-anchor="${id}"] { display: flex; }`).join('\n')}
+`;
 ---
 
+<style is:inline set:html={languageStyles}></style>
+<script is:inline>
+  if (new URLSearchParams(location.search).has('reading')) {
+    const root = document.documentElement;
+    root.setAttribute('data-restoring-language-position', '');
+    document.addEventListener('DOMContentLoaded', () => root.removeAttribute('data-restoring-language-position'), { once: true });
+  }
+</script>
+
 <header class="site-header">
-  <div class="page-shell header-inner">
-    <a class="wordmark" href={homePaths[locale]}>
-      <span>La Condesa</span>
-      <small>de Oaxaca</small>
-    </a>
-    <div class="mobile-header-controls" hidden>
-      <a class="mobile-language-link" href={paths[alternate]} lang={alternate} hreflang={alternate} aria-label={languageName}>
-        {alternate.toUpperCase()}
-      </a>
-      <button class="mobile-menu-toggle" type="button" aria-label={t.mainNav} aria-controls="site-navigation" aria-expanded="false">
-        <Menu class="menu-open-icon" size={22} aria-hidden="true" />
-        <X class="menu-close-icon" size={22} aria-hidden="true" />
-      </button>
+  <div class="content-shell header-inner">
+    <Wordmark {locale} />
+    <div class="language-switch">
+      {['', ...anchors].map((anchor) => (
+        <a
+          href={`${homePaths[alternate]}${anchor ? `#${anchor}` : ''}`}
+          hreflang={alternate}
+          lang={alternate}
+          data-language-anchor={anchor}
+        >
+          <Globe size={14} stroke-width={1.5} aria-hidden="true" />
+          {languageName}
+        </a>
+      ))}
     </div>
+    <button class="mobile-menu-toggle" type="button" aria-label={t.mainNav} aria-controls="site-navigation" aria-expanded="false" hidden>
+      <Menu class="menu-open-icon" size={24} aria-hidden="true" />
+      <X class="menu-close-icon" size={24} aria-hidden="true" />
+    </button>
     <nav class="site-nav" id="site-navigation" aria-label={t.mainNav}>
-      <a class="menu-link" href={menuPaths[locale]} aria-current={surface === 'menu' ? 'page' : undefined}>{t.menu}</a>
-      <a href={surface === 'home' ? '#about' : `${homePaths[locale]}#about`}>{t.about}</a>
-      <a href={surface === 'home' ? '#visit' : `${homePaths[locale]}#visit`}>{t.visit}</a>
-      <a class="language-link" href={paths[alternate]} lang={alternate} hreflang={alternate}>
-        {languageName}
-      </a>
+      <a class="home-link" href={homePaths[locale]}>{t.home}</a>
+      <a href="#menu">{t.menu}</a>
+      <a href="#about">{t.about}</a>
+      <a href="#visit">{t.visit}</a>
     </nav>
   </div>
 </header>
 
 <script>
   const header = document.querySelector<HTMLElement>('.site-header');
-  const controls = header?.querySelector<HTMLElement>('.mobile-header-controls');
-  const toggle = controls?.querySelector<HTMLButtonElement>('.mobile-menu-toggle');
+  const toggle = header?.querySelector<HTMLButtonElement>('.mobile-menu-toggle');
   const nav = header?.querySelector('#site-navigation');
 
-  if (header && controls && toggle && nav) {
+  if (header && toggle && nav) {
     const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
     const closeMenu = () => toggle.setAttribute('aria-expanded', 'false');
 
-    toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(!isOpen())));
+    toggle.addEventListener('click', () => {
+      toggle.setAttribute('aria-expanded', String(!isOpen()));
+    });
     nav.addEventListener('click', (event) => {
       if (event.target instanceof Element && event.target.closest('a')) closeMenu();
     });
@@ -57,10 +79,114 @@ const languageName = alternate === 'es' ? 'Español' : 'English';
       toggle.focus();
     });
     document.addEventListener('focusin', (event) => {
-      if (isOpen() && event.target instanceof Node && !header.contains(event.target)) closeMenu();
+      if (event.target instanceof Node && !header.contains(event.target)) closeMenu();
     });
-    window.matchMedia('(width < 37.5rem)').addEventListener('change', closeMenu);
+    window.matchMedia('(width < 44rem)').addEventListener('change', closeMenu);
 
-    controls.hidden = false;
+    toggle.hidden = false;
+
+    const home = nav.querySelector<HTMLAnchorElement>('.home-link');
+    const languageSwitch = header.querySelector('.language-switch');
+    const languageLink = languageSwitch?.querySelector<HTMLAnchorElement>('[data-language-anchor=""]');
+    const sections = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'))
+      .flatMap((link) => {
+        const heading = document.getElementById(link.hash.slice(1));
+        const section = heading?.closest('section');
+        return heading && section ? [{ link, heading, section }] : [];
+      });
+
+    if (home && languageSwitch && languageLink && sections.length) {
+      let active: HTMLAnchorElement | undefined;
+      let frame = 0;
+      const alternatePath = languageLink.pathname;
+      const namedAnchors = new Set(Array.from(
+        languageSwitch.querySelectorAll<HTMLAnchorElement>('a[data-language-anchor]'),
+        (link) => link.hash,
+      ));
+      const readingLine = () => document.documentElement.clientHeight * 0.45;
+
+      const visibleSection = () => {
+        if (window.scrollY <= 1) return;
+        const viewport = document.documentElement.clientHeight;
+        const atEnd = window.scrollY + viewport >= document.documentElement.scrollHeight - 1;
+
+        // Use an upper reading line, with an explicit end state for the short final section.
+        return atEnd ? sections.at(-1) : sections.findLast(({ heading }) =>
+          heading.getBoundingClientRect().top <= readingLine());
+      };
+
+      const languageDestination = (visible: ReturnType<typeof visibleSection>) => {
+        if (!visible) return alternatePath;
+        // Keep a deep link when its target is still at the reading position.
+        const hash = location.hash;
+        const target = namedAnchors.has(hash) && document.getElementById(hash.slice(1));
+        if (target && visible.section.contains(target) && target !== visible.heading) {
+          const top = target.getBoundingClientRect().top;
+          if (top >= 0 && top <= readingLine()) return `${alternatePath}${hash}`;
+        }
+        return `${alternatePath}${visible.link.hash}`;
+      };
+
+      const syncLanguage = (visible: ReturnType<typeof visibleSection>) => {
+        const destination = languageDestination(visible);
+        if (languageLink.getAttribute('href') !== destination) languageLink.setAttribute('href', destination);
+      };
+
+      const updateActiveSection = () => {
+        frame = 0;
+        const visible = visibleSection();
+        syncLanguage(visible);
+        const next = visible?.link ?? home;
+        if (next === active) return;
+
+        active?.removeAttribute('aria-current');
+        next.setAttribute('aria-current', 'location');
+        active = next;
+      };
+
+      const scheduleUpdate = () => {
+        if (!frame) frame = requestAnimationFrame(updateActiveSection);
+      };
+
+      languageLink.addEventListener('click', (event) => {
+        const visible = visibleSection();
+        syncLanguage(visible);
+        if (!visible || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          languageLink.hash !== visible.link.hash) return;
+
+        const { top, height } = visible.section.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, (readingLine() - top) / height));
+        const destination = new URL(languageLink.href);
+        destination.searchParams.set('reading', `${destination.hash.slice(1)}:${progress.toFixed(4)}`);
+        destination.hash = '';
+        event.preventDefault();
+        location.assign(destination);
+      });
+
+      const arrival = new URL(location.href);
+      const [id, fraction] = arrival.searchParams.get('reading')?.split(':') ?? [];
+      const destination = sections.find(({ heading }) => heading.id === id);
+      const progress = Number(fraction);
+      if (destination && progress >= 0 && progress <= 1) {
+        document.addEventListener('DOMContentLoaded', () => {
+          const { top, height } = destination.section.getBoundingClientRect();
+          window.scrollTo({ top: window.scrollY + top + height * progress - readingLine(), behavior: 'instant' });
+        }, { once: true });
+
+        // Publish the anchor only after the browser's initial fragment scroll has finished.
+        arrival.searchParams.delete('reading');
+        arrival.hash = id;
+        window.addEventListener('pageshow', () => history.replaceState(history.state, '', arrival), { once: true });
+      }
+
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate);
+      window.addEventListener('hashchange', scheduleUpdate);
+      window.addEventListener('pageshow', scheduleUpdate);
+      new ResizeObserver(scheduleUpdate).observe(document.body);
+      updateActiveSection();
+      languageSwitch.setAttribute('data-enhanced', '');
+      nav.setAttribute('data-scrollspy', '');
+    }
   }
 </script>

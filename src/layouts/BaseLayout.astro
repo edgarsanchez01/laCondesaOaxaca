@@ -2,15 +2,14 @@
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/dm-sans';
 import '../styles/global.css';
-import { copy, surfacePaths, type Locale, type Surface } from '../lib/i18n';
+import { copy, homePaths, type Locale } from '../lib/i18n';
 import { site } from '../lib/data';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 
-interface Props { locale: Locale; surface?: Surface }
-const { locale, surface = 'home' } = Astro.props;
+interface Props { locale: Locale }
+const { locale } = Astro.props;
 const t = copy[locale];
-const paths = surfacePaths[surface];
 ---
 
 <!doctype html>
@@ -20,15 +19,15 @@ const paths = surfacePaths[surface];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={t.metaDescription} />
     {!site.indexable && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#F7F1E5" />
+    <meta name="theme-color" content="#76243E" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" hreflang="en" href={paths.en} />
-    <link rel="alternate" hreflang="es" href={paths.es} />
-    <title>{surface === 'menu' ? t.menuTitle : t.metaTitle}</title>
+    <link rel="alternate" hreflang="en" href={homePaths.en} />
+    <link rel="alternate" hreflang="es" href={homePaths.es} />
+    <title>{t.metaTitle}</title>
   </head>
   <body>
-    <a class="skip-link action" href="#menu">{t.skipToMenu}</a>
-    <SiteHeader {locale} {surface} />
+    <a class="skip-link action" href="#main">{t.skipToContent}</a>
+    <SiteHeader {locale} />
     <slot />
     <SiteFooter {locale} />
   </body>

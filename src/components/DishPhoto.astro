@@ -5,18 +5,17 @@ import { copy, type Locale } from '../lib/i18n';
 interface Props {
   productId: string;
   locale: Locale;
-  placement: 'hero' | 'featured' | 'catalog' | 'detail' | 'about';
+  placement: 'hero' | 'catalog' | 'detail' | 'about';
 }
 
 const { productId, locale, placement } = Astro.props;
 const photo = dishPhotos[productId];
 const hero = placement === 'hero';
 const sizes = {
-  hero: '(min-width: 80rem) 640px, (min-width: 48rem) 48vw, 100vw',
-  featured: '112px',
-  catalog: '96px',
+  hero: '(min-width: 48rem) 69vw, 100vw',
+  catalog: '124px',
   detail: '(min-width: 42rem) 640px, 100vw',
-  about: '(min-width: 84rem) 616px, (min-width: 48rem) 46vw, 92vw',
+  about: '(min-width: 48rem) 46vw, 100vw',
 };
 ---
 

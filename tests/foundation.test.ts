@@ -4,7 +4,7 @@ import rawCategories from '../src/data/categories.json';
 import rawConfig from '../src/data/site.json';
 import { catalogSchema, siteSchema } from '../src/lib/schemas';
 import { menu } from '../src/lib/data';
-import { copy, surfacePaths } from '../src/lib/i18n';
+import { copy, homePaths, menuTargets } from '../src/lib/i18n';
 
 function checkFirstProduct(patch: object) {
   const [first, ...rest] = rawCatalog;
@@ -56,7 +56,8 @@ describe('bilingual demo catalog', () => {
   });
 
   it('provides a complete dictionary and equivalent routes in both languages', () => {
-    expect(surfacePaths).toEqual({ home: { en: '/', es: '/es/' }, menu: { en: '/menu/', es: '/es/menu/' } });
+    expect(homePaths).toEqual({ en: '/', es: '/es/' });
+    expect(menuTargets).toEqual({ en: '/#menu', es: '/es/#menu' });
     expect(Object.keys(copy.es).sort()).toEqual(Object.keys(copy.en).sort());
     expect([...Object.values(copy.en), ...Object.values(copy.es)].every((value) => value.trim()))
       .toBe(true);

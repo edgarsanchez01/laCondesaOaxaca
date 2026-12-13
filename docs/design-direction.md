@@ -1,6 +1,13 @@
-# Dirección de diseño — Herencia oaxaqueña
+# Dirección de diseño — La Condesa de Oaxaca
 
-## B5 · Menu First (vigente)
+## B7 · Composición aprobada y refinamiento visual (vigente)
+
+- Se mantiene la composición aprobada. La referencia de Instagram orienta la paleta, sin incorporarse como imagen: borgoña `#76243E` para las franjas y títulos, terracota `#D87532` para las acciones principales con texto café `#302321`, crema `#F7F1E5` para fondos y texto inverso y dorado `#C79B4B` para detalles ornamentales. Se conservan Cormorant Garamond y DM Sans.
+- Cabecera y pie borgoña con marca tipográfica, motivo botánico y navegación compacta. El enlace de idioma muestra EN en español y ES en inglés; preserva el ancla de navegación. La apertura conserva la tlayuda a sangre con texto a la izquierda. En móvil, el encuadre baja y las acciones se apilan.
+- Carta integrada sobre crema: título, ornamento, búsqueda y barra de anclas que permanece visible solo dentro de la carta. Cinco categorías con encabezados serif y filetes dorados; los platillos se leen en dos columnas en escritorio y una en teléfono, con separadores finos y miniaturas solo donde hay fotografía ilustrativa acreditada. Las rutas de QR abren el ancla de la carta en cada idioma.
+- Esencia en una franja borgoña con el mole negro a la derecha; visita sobre crema con contacto y un mapa más ancho que el bloque de texto en escritorio. Cabecera, apertura, carta, esencia, visita y pie comparten márgenes y un máximo de 1408 px con la fuente base de 16 px. Se mantiene la disposición móvil, la atribución visible, Instagram y el aviso de demo.
+
+## Registro histórico · B5 — Menu First
 
 Una carta editorial para explorar la cocina oaxaqueña de La Condesa en Long Beach. La portada conserva la apertura Forest con fotografía ilustrativa de tlayuda y la acorta para que la carta entre en escena desde la primera pantalla. Secuencia: identidad y navegación, «Explore our menu / Explora nuestro menú», carta, Sobre La Condesa, Visítanos y pie con la identificación de demo y los créditos.
 

@@ -1,0 +1,12 @@
+---
+import { copy, homePaths, type Locale } from '../lib/i18n';
+import BotanicalMark from './BotanicalMark.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+
+<a class="wordmark" href={homePaths[locale]} aria-label="La Condesa de Oaxaca">
+  <BotanicalMark class="wordmark-mark" />
+  <span>La Condesa<br />de Oaxaca<small>{copy[locale].restaurant}</small></span>
+</a>
