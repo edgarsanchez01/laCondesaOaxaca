@@ -1,5 +1,6 @@
 ---
 import { ChevronRight } from '@lucide/astro';
+import { dishPhotos } from '../data/dish-photos';
 import { copy, type Locale } from '../lib/i18n';
 import type { Product } from '../lib/schemas';
 import ProductPrice from './ProductPrice.astro';
@@ -12,6 +13,7 @@ interface Props {
 const { product, locale } = Astro.props;
 const t = copy[locale];
 const name = product.name[locale];
+const hasDetail = Boolean(product.details || dishPhotos[product.id]);
 const searchText = [product.name.en, product.description.en, product.name.es, product.description.es].join(' ');
 ---
 
@@ -28,7 +30,7 @@ const searchText = [product.name.en, product.description.en, product.name.es, pr
     </div>
     <ProductPrice {locale} price={product.price} />
   </div>
-  <button
+  {hasDetail && <button
     type="button"
     class="detail-trigger"
     data-product-trigger={product.id}
@@ -38,5 +40,5 @@ const searchText = [product.name.en, product.description.en, product.name.es, pr
     hidden
   >
     <ChevronRight size={20} aria-hidden="true" />
-  </button>
+  </button>}
 </li>

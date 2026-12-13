@@ -41,6 +41,19 @@
 
 **Destacados recomendados:** 01, 02 y 05 (alternativa: 07 si el dueño confirma la orden y hay foto autorizada). Los candidatos sin importe se pueden explorar con «Price to be confirmed / Precio por confirmar», sin sumarlos como $0. Para probar una compra completa en demo, usar ítems con monto histórico claramente rotulado como **precio de muestra**. Si se necesita probar un grupo requerido o un extra que todavía no está confirmado, tratarlo como dato D explícito y aislado en modo demo. No incluir variantes inferidas en el catálogo: por ejemplo, I = tlayuda «vegetariana», tamaño 15″ o mole negro con una proteína obligatoria; ninguna queda demostrada para este local. No se eligieron platillos puramente ficticios.
 
+### B6.2 · Contenido editorial de las fichas
+
+Tlayuda tradicional, mole negro, Platillo Condesa y memelas incluyen una descripción ampliada, ingredientes principales, perfil de sabor y contexto gastronómico en EN/ES. Todo este contenido se identifica en la ficha como ilustrativo y pendiente de validación por el restaurante.
+
+| Platillo | Base editorial y límites |
+|---|---|
+| Tlayuda tradicional | P3, S9 y L2 documentan la oferta histórica; frijoles y quesillo se describen como ejemplos regionales, sin atribuirlos a la receta vigente. |
+| Mole negro | L1 y S8 documentan el platillo; la descripción de la salsa es regional y no fija receta, proteína ni guarnición del local. |
+| Platillo Condesa | Los ingredientes proceden de la pizarra histórica P1; las notas de sabor son ilustrativas. |
+| Memelas | S8/S13 documentan el antojito; frijoles negros y queso Oaxaca se atribuyen a una visita anterior. |
+
+Las notas culturales explican preparaciones y términos regionales. La validación debe confirmar la receta y la redacción EN/ES; estas fichas no aportan información de alérgenos, certificaciones dietéticas, nivel de picante, porciones ni nuevos precios.
+
 ### Transcripción útil adicional (fuera de los 18)
 
 | Fuente | Hallazgo histórico, en USD, por validar |

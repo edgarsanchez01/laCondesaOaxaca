@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #F7F1E5;
-  --color-burgundy: #76243E;
-  --color-terracotta: #D87532;
-  --color-coffee: #302321;
-  --color-gold: #C79B4B;
+  --color-cream: #FFF4E4;
+  --color-magenta: #97133F;
+  --color-magenta-vivid: #A81253;
+  --color-orange: #F58220;
+  --color-plum: #562243;
+  --color-gold: #C58B32;
+  --color-petrol: #176B65;
+  --color-coffee: #30221F;
   --font-display: "Cormorant Garamond Variable", Georgia, serif;
   --font-sans: "DM Sans Variable", system-ui, sans-serif;
 }
@@ -14,15 +17,17 @@
   color-scheme: light;
   --surface: var(--color-cream);
   --surface-paper: color-mix(in srgb, var(--surface) 60%, white);
-  --surface-inverse: var(--color-burgundy);
+  --surface-inverse: var(--color-magenta-vivid);
+  --surface-warm: color-mix(in srgb, var(--color-orange) 10%, var(--surface));
+  --surface-plum: color-mix(in srgb, var(--color-plum) 6%, var(--surface));
   --ink: var(--color-coffee);
   --ink-muted: color-mix(in srgb, var(--ink) 74%, var(--surface));
   --ink-inverse: var(--color-cream);
-  --focus: var(--color-burgundy);
+  --focus: var(--color-plum);
   --line: color-mix(in srgb, var(--ink) 16%, var(--surface));
   --control-line: color-mix(in srgb, var(--ink) 55%, var(--surface));
   --inverse-line: color-mix(in srgb, var(--ink-inverse) 32%, transparent);
-  --action-fill: var(--color-terracotta);
+  --action-fill: var(--color-orange);
   --action-hover: color-mix(in srgb, var(--action-fill) 86%, var(--surface));
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -42,9 +47,9 @@
   html { scroll-padding-block-start: 1rem; }
   body { background: var(--surface); color: var(--ink); font: 1rem/1.5 var(--font-sans); }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 700; }
-  h2 { color: var(--color-burgundy); font-size: var(--type-title); line-height: 0.98; }
+  h2 { color: var(--color-magenta-vivid); font-size: var(--type-title); line-height: 0.98; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-  ::selection { background: var(--color-burgundy); color: var(--ink-inverse); }
+  ::selection { background: var(--color-plum); color: var(--ink-inverse); }
   address { font-style: normal; }
 }
 
@@ -64,8 +69,6 @@
     transition: background-color 140ms ease-out, color 140ms ease-out;
   }
   .action:hover { background: var(--action-hover); }
-  .action-outline { border-color: currentColor; background: transparent; color: var(--ink-inverse); }
-  .action-outline:hover { background: var(--ink-inverse); color: var(--ink); }
   .skip-link { position: fixed; top: var(--space-sm); left: var(--space-sm); z-index: 5; transform: translateY(-160%); }
   .skip-link:focus { transform: none; }
 
@@ -114,7 +117,7 @@
     position: absolute;
     inset: auto 0 0.15rem;
     height: 2px;
-    background: var(--color-gold);
+    background: var(--color-orange);
     content: "";
     opacity: 0;
   }
@@ -164,7 +167,7 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--space-sm) var(--space-xl);
-    padding-block: 0.85rem;
+    padding-block: 1.2rem;
     font-size: 0.875rem;
   }
   .footer-nav ul, .footer-contact { display: flex; flex-wrap: wrap; align-items: center; }
@@ -173,6 +176,10 @@
   .footer-contact a { justify-content: center; min-width: 2.75rem; }
   .footer-nav a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .footer-contact a:hover { border-radius: 50%; background: var(--inverse-line); }
+  .site-footer {
+    --surface-inverse: var(--color-plum);
+    border-block-start: 3px solid var(--color-orange);
+  }
   .credit {
     display: flex;
     flex-wrap: wrap;

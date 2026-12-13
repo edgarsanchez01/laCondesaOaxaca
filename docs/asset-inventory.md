@@ -38,3 +38,9 @@ Consulta: **2026-12-11**. El material de terceros se examinó en navegador y en 
 - **Tlayuda:** se conserva la [foto de N. Saum, CC BY-SA 3.0](specification.md#procedencia-de-recursos-introducidos-en-b1). Se muestra también en la portada móvil y como referencia de producto.
 - **Mole negro:** © ProtoplasmaKid, [Mole negro de Oaxaca con arroz.jpg](https://commons.wikimedia.org/wiki/File:Mole_negro_de_Oaxaca_con_arroz.jpg), 20-11-2015, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). La foto tomada en Oaxaca ilustra el plato; no es del restaurante de Long Beach. Se recortó y convirtió a `public/images/mole-negro-480.webp` y `public/images/mole-negro-960.webp`; las variantes conservan la licencia. Atribución visible en la demo.
 - **Platillo Condesa:** sin fotografía equivalente autorizada; la ficha se presenta a partir de los ingredientes documentados. La herramienta de generación no estuvo disponible por credenciales.
+
+## Ornamentos B6 — Oaxaca contemporáneo
+
+- `src/components/Embroidery.astro`: ave, flores y ramas trazadas en SVG por el asistente de código durante B6 para el hero, la carta y Esencia. Inspiración visual: bordados oaxaqueños y las referencias de composición del encargo. Los trazados se escribieron en el proyecto, sin importar gráficos de terceros; no consta una licencia específica para estos SVG. Las referencias no se distribuyen con la aplicación.
+- La flor del remate móvil reutiliza `src/components/BotanicalMark.astro`, el motivo de la marca de prueba ya presente antes de B6. No consta una autoría individual ni una licencia específica para ese SVG.
+- El encuadre y la luminosidad de la tlayuda se ajustan en CSS; se mantienen los WebP y los créditos existentes.

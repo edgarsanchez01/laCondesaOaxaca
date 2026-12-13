@@ -3,6 +3,25 @@
     "id": "traditional-tlayuda", "categoryId": "specialties", "featured": true,
     "name": { "en": "Traditional Tlayuda", "es": "Tlayuda tradicional" },
     "description": { "en": "A large toasted tortilla, an Oaxacan specialty.", "es": "Una tortilla grande y tostada, especialidad oaxaqueña." },
+    "details": {
+      "status": "illustrative-pending-review",
+      "description": {
+        "en": "In a tlayuda, a layer of creamy beans contrasts with the crisp edges of the toasted corn tortilla.",
+        "es": "En una tlayuda, la capa cremosa de frijoles contrasta con los bordes crujientes de la tortilla de maíz tostada."
+      },
+      "ingredients": {
+        "en": "Toasted corn tortilla, beans and quesillo are typical of Oaxacan versions.",
+        "es": "Tortilla de maíz tostada, frijoles y quesillo son habituales en las versiones oaxaqueñas."
+      },
+      "flavor": {
+        "en": "Toasted corn, earthy beans and the mild, milky flavor of quesillo.",
+        "es": "Maíz tostado, notas terrosas de frijol y el sabor lácteo y suave del quesillo."
+      },
+      "context": {
+        "en": "In Oaxaca, tlayudas can be served open or folded. Quesillo is the local name for the cheese that pulls apart in strands.",
+        "es": "En Oaxaca, la tlayuda se puede servir abierta o doblada. Quesillo es el nombre local del queso que se deshebra en tiras."
+      }
+    },
     "price": { "cents": 2199, "status": "sample", "source": "S9" },
     "verification": "historical-menu", "sources": ["P3", "S9", "L2"]
   },
@@ -10,6 +29,25 @@
     "id": "mole-negro", "categoryId": "specialties", "featured": true,
     "name": { "en": "Mole Negro", "es": "Mole negro" },
     "description": { "en": "Oaxacan black mole.", "es": "Mole negro oaxaqueño." },
+    "details": {
+      "status": "illustrative-pending-review",
+      "description": {
+        "en": "The sauce is the heart of mole negro. Its dark color and depth of flavor come in part from toasting ingredients before grinding them together.",
+        "es": "La salsa es el centro del mole negro. Su color oscuro y su sabor profundo se deben en parte al tostado de los ingredientes antes de molerlos juntos."
+      },
+      "ingredients": {
+        "en": "Dried chiles and spices are common starting points; the blend varies by kitchen.",
+        "es": "Los chiles secos y las especias son un punto de partida habitual; la mezcla varía según la cocina."
+      },
+      "flavor": {
+        "en": "Deep toasted notes with an earthy finish and warm spice aromas.",
+        "es": "Notas tostadas profundas, un fondo terroso y aromas cálidos de especias."
+      },
+      "context": {
+        "en": "Mole negro is often prepared for celebrations in Oaxaca. Negro, amarillo and verde are distinct styles of mole; the colors do not describe heat.",
+        "es": "En Oaxaca, el mole negro suele prepararse para celebraciones. Negro, amarillo y verde son estilos distintos de mole; el color no indica el picor."
+      }
+    },
     "price": { "cents": 1599, "status": "sample", "source": "S9" },
     "verification": "historical-menu", "sources": ["S8", "S9", "L1"]
   },
@@ -29,6 +67,25 @@
     "id": "condesa-plate", "categoryId": "specialties", "featured": true,
     "name": { "en": "Platillo Condesa", "es": "Platillo Condesa" },
     "description": { "en": "Tasajo, seasoned cecina, chorizo, cactus, spring onions, rice and black beans.", "es": "Tasajo, cecina enchilada, chorizo, nopal, cebollitas, arroz y frijoles negros." },
+    "details": {
+      "status": "illustrative-pending-review",
+      "description": {
+        "en": "The house’s namesake plate brings three meats together. Nopal and spring onions add a fresh contrast, with rice and black beans alongside.",
+        "es": "El platillo que lleva el nombre de la casa reúne tres carnes. El nopal y las cebollitas aportan un contraste fresco, con arroz y frijoles negros de acompañamiento."
+      },
+      "ingredients": {
+        "en": "The historical menu lists tasajo, chile-seasoned cecina, chorizo, nopal, spring onions, rice and black beans.",
+        "es": "La carta histórica enumera tasajo, cecina enchilada, chorizo, nopal, cebollitas, arroz y frijoles negros."
+      },
+      "flavor": {
+        "en": "Savory meats, gently tangy nopal and earthy black beans.",
+        "es": "Carnes de sabor intenso, nopal ligeramente ácido y frijoles negros de sabor terroso."
+      },
+      "context": {
+        "en": "In Oaxaca, tasajo is thinly sliced, salted beef. Nopal is the edible pad of the prickly pear cactus.",
+        "es": "En Oaxaca, el tasajo es carne de res cortada en láminas finas y salada. La penca del nopal se come como verdura."
+      }
+    },
     "price": { "cents": 1599, "status": "sample", "source": "P1" },
     "verification": "historical-menu", "sources": ["P1"]
   },
@@ -43,6 +100,25 @@
     "id": "memelas", "categoryId": "antojitos",
     "name": { "en": "Memelas", "es": "Memelas" },
     "description": { "en": "Corn masa cakes.", "es": "Tortitas de masa de maíz." },
+    "details": {
+      "status": "illustrative-pending-review",
+      "description": {
+        "en": "Memelas are shaped from corn masa and cooked on a comal. Their thick base stays tender in the middle and holds the toppings.",
+        "es": "Las memelas se forman con masa de maíz y se cuecen en el comal. La base gruesa conserva un centro tierno y sostiene los ingredientes que van encima."
+      },
+      "ingredients": {
+        "en": "Corn masa; a past account of a visit also mentions black beans and Oaxacan cheese.",
+        "es": "Masa de maíz; una reseña de una visita anterior también menciona frijoles negros y queso Oaxaca."
+      },
+      "flavor": {
+        "en": "Toasted corn, creamy beans and the mild saltiness of cheese.",
+        "es": "Maíz tostado, frijoles cremosos y el toque salado del queso."
+      },
+      "context": {
+        "en": "A memela is an Oaxacan antojito. The comal, a flat griddle also used for tortillas, toasts the surface where it touches the masa.",
+        "es": "La memela es un antojito oaxaqueño. El comal, que también se usa para hacer tortillas, tuesta la cara de la masa que queda en contacto con la plancha."
+      }
+    },
     "price": null, "verification": "review", "sources": ["S8", "S13"]
   },
   {

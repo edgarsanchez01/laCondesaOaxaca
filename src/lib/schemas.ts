@@ -11,6 +11,15 @@ const samplePrice = z.strictObject({
   cents: z.int().positive(),
   source,
 });
+const dishDetails = z.strictObject({
+  status: z.literal('illustrative-pending-review'),
+  description: localized.optional(),
+  ingredients: localized.optional(),
+  flavor: localized.optional(),
+  context: localized.optional(),
+}).refine(({ description, ingredients, flavor, context }) => (
+  Boolean(description || ingredients || flavor || context)
+), 'Dish details must include at least one editorial field');
 
 function hasUniqueIds(entries: { id: string }[]) {
   return new Set(entries.map((entry) => entry.id)).size === entries.length;
@@ -21,6 +30,7 @@ const product = z.strictObject({
   categoryId: id,
   name: localized,
   description: localized,
+  details: dishDetails.optional(),
   price: samplePrice.nullable(),
   featured: z.boolean().default(false),
   verification: z.enum(['historical-menu', 'editorial', 'review']),

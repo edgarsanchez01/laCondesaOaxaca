@@ -12,9 +12,9 @@ const { productId, locale, placement } = Astro.props;
 const photo = dishPhotos[productId];
 const hero = placement === 'hero';
 const sizes = {
-  hero: '(min-width: 48rem) 69vw, 100vw',
+  hero: '(min-width: 56rem) 57vw, 100vw',
   catalog: '124px',
-  detail: '(min-width: 42rem) 640px, 100vw',
+  detail: 'auto, (min-width: 60rem) 400px, (min-width: 48rem) 42vw, 100vw',
   about: '(min-width: 48rem) 46vw, 100vw',
 };
 ---

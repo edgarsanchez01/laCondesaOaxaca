@@ -1,0 +1,54 @@
+---
+interface Props {
+  class?: string;
+  motif: 'garden' | 'bird' | 'sprig' | 'trim';
+}
+
+const { class: className, motif } = Astro.props;
+const petal = 'M0-3C-7-9-5-19 0-23C5-19 7-9 0-3Z';
+const petals = [0, 60, 120, 180, 240, 300];
+const stitches = [0, 20, 40, 60, 80, 100, 120, 140];
+---
+
+{motif === 'trim' ? (
+  <svg class={className} viewBox="0 0 160 14" fill="currentColor" aria-hidden="true">
+    {stitches.map((x) => (
+      <path d="M0 3C6-1 14 1 17 8C12 15 4 11 0 3ZM19 10a1 1 0 1 0 0 2a1 1 0 1 0 0-2Z" transform={`translate(${x} 0)`} />
+    ))}
+  </svg>
+) : motif === 'sprig' ? (
+  <svg class={className} viewBox="0 0 60 30" fill="currentColor" aria-hidden="true">
+    <path d="M57 26C38 24 28 12 8 11" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M22 13C9 16 4 13 1 9C8 6 16 7 22 13ZM31 16C21 14 16 9 17 3C25 3 31 9 31 16ZM37 20C29 18 26 5 33 2C38 6 40 14 37 20ZM27 15C25 24 15 27 9 24C12 18 19 14 27 15ZM42 22C38 28 31 30 26 26C29 21 35 19 42 22ZM48 24C43 20 42 14 46 10C51 12 51 19 48 24Z" />
+  </svg>
+) : (
+  <svg class={className} viewBox={motif === 'garden' ? '0 0 152 342' : '44 104 100 134'} fill="none" aria-hidden="true">
+    {motif === 'garden' && (
+      <g class="embroidery-garden">
+        <g stroke="var(--color-petrol)" stroke-width="2" stroke-linecap="round">
+          <path d="M16 303C30 250 36 203 39 151C42 100 51 68 88 48M39 160C34 122 22 99 2 88M26 261C47 254 69 263 88 289M21 288C12 269 6 258 0 249M43 123C56 110 72 99 91 96" />
+          <path d="M10 70C20 45 27 23 22 0M35 203C24 195 12 191 0 192" />
+        </g>
+        <g fill="var(--color-petrol)">
+          <path d="M48 94C47 78 54 68 62 65C65 77 58 87 48 94ZM56 112C64 101 76 99 83 103C78 113 67 115 56 112ZM39 148C29 134 16 131 10 136C15 148 28 151 39 148ZM35 229C32 213 38 202 47 199C52 211 43 223 35 229ZM54 262C65 250 79 249 85 255C79 265 65 267 54 262ZM65 273C58 288 45 294 38 290C42 278 52 273 65 273ZM18 48C23 35 33 29 43 31C40 42 28 48 18 48Z" />
+        </g>
+        <g fill="var(--color-orange)">
+          <g transform="translate(89 45) rotate(12)">
+            {petals.map((angle) => <path d={petal} transform={`rotate(${angle})`} />)}
+            <circle r="3" fill="var(--color-magenta)" />
+          </g>
+          <g transform="translate(16 304) rotate(18) scale(1.25)">
+            {petals.map((angle) => <path d={petal} transform={`rotate(${angle})`} />)}
+            <circle r="3" fill="var(--color-magenta)" />
+          </g>
+        </g>
+        <path fill="var(--color-magenta)" d="M4 85C14 66 25 69 32 71C29 82 18 86 4 85ZM0 62C12 56 22 59 27 65C16 72 5 69 0 62ZM24 25C12 20 11 9 13 3C24 7 27 15 24 25Z" />
+      </g>
+    )}
+    <g class="embroidery-bird" fill="currentColor">
+      <path d="M45 149L57 143C65 136 75 140 81 148C86 155 90 159 96 157C99 142 111 133 123 128C131 125 137 119 143 112C145 124 136 133 123 140C131 139 138 134 143 130C143 140 134 146 123 150C131 149 138 147 142 143C139 154 130 160 120 162C127 163 133 162 137 160C132 171 122 176 111 176C119 182 132 184 140 192C146 199 142 203 136 200L121 192C128 199 138 207 139 214C139 218 136 220 132 217L114 200C119 208 127 216 127 224C125 230 119 225 115 220L97 197C78 197 66 187 62 171C58 159 53 153 45 149Z" />
+      <circle cx="69" cy="148" r="2" fill="var(--surface)" />
+      <path d="M119 137q-10 6-13 13m19-5q-10 5-14 10m16-2-13 7m14 0-11 5M74 165q1 7 7 9m-2-12q4 6 8 6m-5 9q3 6 9 7m-3-10q4 6 10 6" fill="none" stroke="var(--surface)" stroke-width="1.5" stroke-linecap="round" />
+    </g>
+  </svg>
+)}

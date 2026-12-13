@@ -2,52 +2,86 @@
   .hero {
     position: relative;
     isolation: isolate;
-    color: var(--ink-inverse);
-    background: var(--ink);
-    --focus: var(--ink-inverse);
+    background: var(--surface);
   }
   .hero-inner {
     display: grid;
     align-content: center;
-    min-height: clamp(21rem, 26.5vw, 28rem);
-    gap: 1.1rem;
-    padding-block: 1.65rem;
   }
-  .hero-body { position: relative; }
+  .hero-body { position: relative; padding-block: 1.35rem 1.1rem; }
   .hero-cuisine {
-    margin-block-end: 0.42rem;
-    font-size: 0.95rem;
+    margin-block-end: 0.65rem;
+    font-size: clamp(0.6875rem, 1.3vw, 0.9rem);
     font-weight: 750;
     text-transform: uppercase;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.12em;
   }
   .hero h1 {
-    max-width: 10.8ch;
-    font-size: clamp(3.1rem, 4.35vw, 4.2rem);
-    line-height: 0.87;
-    letter-spacing: -0.035em;
+    color: var(--color-magenta-vivid);
+    font-size: clamp(2.75rem, 13vw, 4.7rem);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
   }
-  .hero h1 span { display: block; white-space: nowrap; }
-  .hero-intro { max-width: 32ch; margin-block-start: 0.8rem; line-height: 1.35; }
-  .hero-intro::before, .about-copy p::before {
+  .hero h1 span {
     display: block;
-    width: 3.3rem;
+    width: max-content;
+    max-width: min(90vw, 17ch);
+    margin-block-start: 0.2em;
+    color: var(--color-plum);
+    font-size: 0.6em;
+    font-style: italic;
+    font-weight: 650;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+  }
+  .hero-intro { max-width: 31ch; margin-block-start: 0.85rem; line-height: 1.35; }
+  .hero-cuisine::after, .hero-intro::before, .about-copy p::before {
+    display: block;
+    width: 2.5rem;
     height: 2px;
-    margin-block-end: 0.7rem;
     background: var(--color-gold);
     content: "";
   }
-  .hero-actions, .visit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1rem; }
-  .hero-actions svg, .visit-actions svg, .visit h2 svg { flex: none; }
-  .hero-actions .action-outline:not(:hover) { background: color-mix(in srgb, var(--ink) 80%, transparent); }
-
-  .dish-photo--hero { position: absolute; inset: 0; z-index: -1; }
-  .dish-photo--hero img { width: 65%; height: 100%; margin-inline-start: auto; object-position: center 52%; }
-  .dish-photo--hero::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, var(--ink) 35%, color-mix(in srgb, var(--ink) 80%, transparent) 44%, transparent 68%);
-    content: "";
+  .hero-cuisine::after { margin-block-start: 0.6rem; background: var(--color-orange); }
+  .hero-intro::before { display: none; }
+  .hero-action {
+    position: relative;
+    z-index: 1;
+    min-height: 2.9rem;
+    margin-block-start: 0.95rem;
+    border-color: var(--color-magenta-vivid);
+    background: var(--color-magenta-vivid);
+    color: var(--ink-inverse);
+  }
+  .hero-action:hover { background: color-mix(in srgb, var(--color-magenta-vivid) 88%, var(--color-plum)); }
+  .hero-action svg, .visit-actions svg, .visit h2 svg { flex: none; }
+  .hero-bird, .hero-garden, .hero-corner { position: absolute; color: var(--color-orange); pointer-events: none; }
+  .hero-bird { inset: auto 0 0.45rem auto; width: clamp(2.6rem, 14vw, 5rem); }
+  .hero-garden { display: none; }
+  .hero-corner {
+    inset: 0.3rem -0.3rem auto auto;
+    width: clamp(2.75rem, 14vw, 4.5rem);
+    color: var(--color-magenta);
+    transform: rotate(54deg);
+  }
+  .hero { overflow: clip; }
+  .hero-stitch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: 1.8rem;
+    padding-inline: var(--gutter);
+    color: var(--color-magenta);
+  }
+  .stitch-flower { width: 1.7rem; flex: none; }
+  .stitch-trim { width: min(40%, 10rem); color: var(--color-orange); }
+  .stitch-trim:last-child { transform: scaleX(-1); }
+  .dish-photo--hero img {
+    height: clamp(10rem, 55vw, 22rem);
+    object-position: center 56%;
+    filter: brightness(1.15) saturate(1.06);
+    clip-path: shape(from 0 6%, curve to 100% 0 with 34% 22% / 72% -6%, line to 100% 100%, line to 0 100%, close);
   }
   .dish-photo--hero figcaption, .dish-photo--about figcaption {
     position: absolute;
@@ -56,30 +90,30 @@
     max-width: calc(100% - 1.2rem);
     padding: 0.25rem 0.45rem;
     border-radius: 0.25rem;
-    background: var(--surface-inverse);
+    background: var(--ink);
     color: var(--ink-inverse);
   }
 
   .restaurant-about {
     position: relative;
     overflow: clip;
-    background: var(--surface-inverse);
-    color: var(--ink-inverse);
-    --focus: var(--ink-inverse);
+    background: var(--surface-plum);
   }
   .about-inner { position: relative; display: grid; }
-  .about-copy { align-self: center; padding-block: 1.45rem; }
-  .about-copy h2 { color: inherit; }
+  .about-copy { align-self: center; padding-block: clamp(1.75rem, 5vw, 3.75rem); }
+  .about-copy h2 { color: var(--color-plum); }
+  .about-copy p::before { margin-block-end: 0.75rem; }
   .about-copy p { max-width: 39ch; margin-block-start: 0.7rem; line-height: 1.35; }
   .about-ornament {
     position: absolute;
-    inset: auto auto -3rem -3.4rem;
-    width: clamp(8rem, 16vw, 15rem);
-    color: var(--color-cream);
-    opacity: 0.09;
-    transform: rotate(24deg);
+    inset: 0.4rem auto auto -1.4rem;
+    width: clamp(4.5rem, 9vw, 8.5rem);
+    color: var(--color-petrol);
+    opacity: 0.15;
+    transform: rotate(-55deg);
     pointer-events: none;
   }
+  .dish-photo--about { --focus: var(--ink-inverse); }
   .dish-photo--about img { height: 100%; object-position: center 55%; }
   .dish-photo--about figcaption a { text-decoration: underline; text-underline-offset: 0.18em; }
 
@@ -87,9 +121,10 @@
     display: grid;
     align-items: center;
     gap: 1.15rem clamp(1.5rem, 4vw, 3.5rem);
-    padding-block: 1.35rem;
+    padding-block: clamp(1.75rem, 4vw, 3.2rem);
   }
   .visit h2 { display: flex; align-items: center; gap: 0.5rem; }
+  .visit h2 svg, .visit address > svg { color: var(--color-plum); }
   .visit-contact > p { margin-block: 0.22rem 0.65rem; }
   .visit address { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.55rem; }
   .visit address a {
@@ -103,7 +138,9 @@
     font-variant-numeric: tabular-nums;
   }
   .visit address a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-  .visit-actions { font-size: 0.875rem; line-height: 1.35; }
+  .visit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1rem; font-size: 0.875rem; line-height: 1.35; }
+  .visit-actions .action { border-color: var(--color-plum); background: transparent; color: var(--color-plum); }
+  .visit-actions .action:hover { background: var(--color-plum); color: var(--ink-inverse); }
   .visit-map {
     display: block;
     width: 100%;
@@ -121,29 +158,29 @@
   .visit-inner { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 }
 
+@media (width >= 56rem) {
+  .hero-inner { min-height: clamp(23.75rem, 28vw, 30rem); }
+  .hero-body { width: 49%; padding-block: 1.35rem; padding-inline-start: clamp(3.75rem, 6vw, 6.5rem); }
+  .hero-cuisine::after, .hero-bird, .hero-corner, .hero-stitch { display: none; }
+  .hero h1 { font-size: clamp(3.55rem, 5.15vw, 5.75rem); }
+  .hero-intro::before { display: block; margin-block-end: 0.65rem; }
+  .hero-garden { display: block; inset: 0 auto auto 0; width: clamp(5.5rem, 9vw, 9.5rem); height: 100%; }
+  .hero-garden .embroidery-bird { color: var(--color-magenta); }
+  .hero-action { min-width: min(100%, 15rem); min-height: 3.1rem; border-color: transparent; background: var(--action-fill); color: var(--ink); }
+  .hero-action:hover { background: var(--action-hover); }
+  .dish-photo--hero { position: absolute; inset: 0 0 0 43%; z-index: -1; }
+  .dish-photo--hero img {
+    height: 100%;
+    clip-path: shape(from 9% 0, line to 100% 0, line to 100% 100%, line to 0 100%, curve to 9% 0 with 2% 75% / 13% 39%, close);
+  }
+}
+
 @media (width >= 64rem) {
   .visit-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
   .visit-map { height: clamp(15rem, 21vw, 20rem); }
 }
 
 @media (width < 48rem) {
-  .hero { background: linear-gradient(var(--ink) 50%, var(--surface-inverse)); }
-  .hero-inner { min-height: 0; gap: 0; padding-block: 1.35rem 1.15rem; }
-  .hero h1 { font-size: clamp(2.8rem, 10.8vw, 4rem); }
-  .hero-intro { font-size: 0.9375rem; }
-  .hero-body { padding-inline: 0.35rem; }
-  .hero-actions {
-    display: grid;
-    gap: 0.65rem;
-    width: min(100% - 0.7rem, 26rem);
-    margin: clamp(7rem, 36vw, 12.5rem) auto 0;
-  }
-  .dish-photo--hero { inset: auto 0 4.65rem; height: clamp(13.5rem, 61vw, 21rem); }
-  .dish-photo--hero img { width: 100%; object-position: center 55%; }
-  .dish-photo--hero::after {
-    background: linear-gradient(180deg, var(--ink), color-mix(in srgb, var(--ink) 75%, transparent) 23%, transparent 50%, color-mix(in srgb, var(--surface-inverse) 12%, transparent) 72%, var(--surface-inverse) 98%);
-  }
-  .dish-photo--hero figcaption { inset-block-end: 3.05rem; }
   .dish-photo--about { margin-inline: calc(-1 * var(--gutter)); }
   .dish-photo--about img { aspect-ratio: 2 / 1; height: auto; }
 }

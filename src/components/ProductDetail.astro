@@ -1,5 +1,6 @@
 ---
 import { X } from '@lucide/astro';
+import { dishPhotos } from '../data/dish-photos';
 import { menu } from '../lib/data';
 import { copy, type Locale } from '../lib/i18n';
 import ProductPrice from './ProductPrice.astro';
@@ -8,6 +9,7 @@ import DishPhoto from './DishPhoto.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = copy[locale];
+const categoryNames = Object.fromEntries(menu.categories.map(({ id, name }) => [id, name[locale]]));
 ---
 
 <dialog id="product-detail" class="product-detail" aria-labelledby="product-title" data-product-dialog>
@@ -16,15 +18,41 @@ const t = copy[locale];
   </button>
   <div data-product-content></div>
 </dialog>
-{menu.products.map((product) => (
-  <template data-product-template={product.id}>
-    <article class="product-sheet">
-      <DishPhoto productId={product.id} {locale} placement="detail" />
-      <div class="product-sheet-body">
-        <h2 id="product-title">{product.name[locale]}</h2>
-        <p class="product-description">{product.description[locale]}</p>
-        <ProductPrice {locale} price={product.price} />
-      </div>
+{menu.products.filter(({ id, details }) => details || dishPhotos[id]).map(({ id, categoryId, name, description, details, price }) => (
+  <template data-product-template={id}>
+    <article
+      class:list={['product-sheet', dishPhotos[id] && (details ? 'product-sheet--illustrated' : 'product-sheet--photo')]}
+      aria-labelledby="product-title"
+      tabindex="0"
+    >
+      <header class="product-sheet-heading">
+        <p class="product-category">{categoryNames[categoryId]}</p>
+        <h2 id="product-title">{name[locale]}</h2>
+        <ProductPrice {locale} {price} />
+      </header>
+      <DishPhoto productId={id} {locale} placement="detail" />
+      {details && <div class="product-sheet-body">
+        <p class="product-editorial-note">{t.illustrativeDetails}</p>
+        <p class="product-description">{(details.description ?? description)[locale]}</p>
+        {details.ingredients && (
+          <section class="product-editorial-section">
+            <h3>{t.mainIngredients}</h3>
+            <p>{details.ingredients[locale]}</p>
+          </section>
+        )}
+        {details.flavor && (
+          <section class="product-editorial-section">
+            <h3>{t.flavorProfile}</h3>
+            <p>{details.flavor[locale]}</p>
+          </section>
+        )}
+        {details.context && (
+          <section class="product-editorial-section product-editorial-context">
+            <h3>{t.culinaryContext}</h3>
+            <p>{details.context[locale]}</p>
+          </section>
+        )}
+      </div>}
     </article>
   </template>
 ))}

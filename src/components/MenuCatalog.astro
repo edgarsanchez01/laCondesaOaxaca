@@ -2,7 +2,7 @@
 import { Search, X } from '@lucide/astro';
 import { menu } from '../lib/data';
 import { copy, type Locale } from '../lib/i18n';
-import BotanicalMark from './BotanicalMark.astro';
+import Embroidery from './Embroidery.astro';
 import MenuItem from './MenuItem.astro';
 import ProductDetail from './ProductDetail.astro';
 import '../styles/menu.css';
@@ -15,7 +15,7 @@ const t = copy[locale];
 <section class="page-shell menu-catalog" aria-labelledby="menu">
   <header class="menu-intro">
     <h2 class="menu-title" id="menu" tabindex="-1">
-      <BotanicalMark sprig />{t.menuTitle}<BotanicalMark sprig />
+      <Embroidery motif="sprig" />{t.menuTitle}<Embroidery motif="sprig" />
     </h2>
     <p>{t.menuIntro}</p>
     <div class="menu-search" role="search" aria-label={t.search} data-menu-search hidden>
@@ -140,6 +140,18 @@ const t = copy[locale];
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-product-trigger]')) {
       const template = templates.get(button.dataset.productTrigger);
       if (!template) continue;
+      button.addEventListener('pointerdown', (event) => {
+        if (event.isPrimary && event.pointerType === 'touch') button.dataset.touchPressed = '';
+      });
+      const clearTouchFeedback = (event: PointerEvent) => {
+        if (event.isPrimary && event.pointerType === 'touch') delete button.dataset.touchPressed;
+      };
+      button.addEventListener('pointerup', clearTouchFeedback);
+      button.addEventListener('pointercancel', clearTouchFeedback);
+      button.addEventListener('lostpointercapture', clearTouchFeedback);
+      const clearPointerReturn = () => delete button.dataset.pointerReturn;
+      button.addEventListener('blur', clearPointerReturn);
+      button.addEventListener('keydown', clearPointerReturn);
       button.addEventListener('click', () => {
         opener = button;
         productContent.replaceChildren(template.content.cloneNode(true));
@@ -148,7 +160,11 @@ const t = copy[locale];
       button.hidden = false;
     }
 
-    dialog.querySelector('[data-close-product]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector<HTMLButtonElement>('[data-close-product]')?.addEventListener('click', (event) => {
+      dialog.close();
+      // Native focus restoration can carry :focus-visible across a pointer dismissal.
+      if (event.detail > 0 && opener) opener.dataset.pointerReturn = '';
+    });
     dialog.addEventListener('close', () => {
       opener?.focus({ preventScroll: true });
     });

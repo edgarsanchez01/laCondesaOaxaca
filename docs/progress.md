@@ -65,3 +65,21 @@ Según la información comercial recibida, el restaurante no ofrece servicio a d
 - Verificación local: `npm run check` sin diagnósticos, build de cuatro rutas estáticas, Vitest 15/15 y Playwright 26/26 en Chromium. Revisión visual en inglés y español a 320, 390 y 1366 px, sin desbordamiento horizontal; mapa real visible en ambos idiomas.
 
 **Refinamiento visual · 2026-12-13.** Paleta cálida en borgoña, terracota y crema; cambio directo EN/ES con conservación de anclas; contenedores alineados de hasta 1408 px y mapa ampliado en escritorio. Revisión local en ambos idiomas a 320, 390, 1366 y 1920 px. El mapa móvil llenó su marco tras cargar.
+
+## B6 — Oaxaca contemporáneo
+
+- Refinamiento en `feature/b6-oaxaca-contemporaneo`, sobre B5 aprobado en `main` y su portada bilingüe con carta integrada. Hero crema con tlayuda separada del texto en escritorio y debajo del CTA en móvil. «Explora el menú» es la única acción del hero. La paleta y los ornamentos SVG se extienden a la carta, Esencia, Visítanos y el pie, con las fotos ilustrativas y sus créditos.
+- Validación local: `npm run check` sin diagnósticos y build de cuatro rutas. Playwright focalizado en escritorio y móvil: hero, idiomas y posición de lectura, ScrollSpy, anclas, búsqueda, categorías, detalles y disposición del mapa. Revisión visual del hero y del inicio de la carta a 320, 390, 896 y 1366 px.
+- Listo para revisión visual local, sin publicación.
+
+## B6.2 — Enriquecimiento de fichas
+
+- Tlayuda tradicional, mole negro, Platillo Condesa y memelas tienen descripción ampliada, ingredientes principales, perfil de sabor y contexto gastronómico en EN/ES. El contenido es ilustrativo y sigue [pendiente de validación por el restaurante](content-inventory.md#b62--contenido-editorial-de-las-fichas).
+- La carta conserva composición, hover y activación de toda la fila. Las fichas mantienen fotos y créditos, panel dividido en escritorio con foto y hoja inferior desplazable en móvil. Los campos ausentes se omiten.
+- Verificación local: `npm run check` sin diagnósticos, build de cuatro rutas y dos casos Playwright focalizados. Se comprobaron las cuatro fichas y una sin datos ampliados en EN/ES a 1366×768, 375×667, 320×570 y 667×375: formato, desplazamiento interno, cierre, retorno de foco y posición, y movimiento reducido.
+
+## B6.3 — Refinamiento final de fichas
+
+- Modal editorial 45/55 en escritorio y hoja inferior adaptable en móvil. Precio junto al título, créditos visibles y contexto gastronómico diferenciado. Los ingredientes conservan su redacción y sus matices de procedencia.
+- Solo se abre una ficha si hay datos ampliados o una foto que ampliar. El cierre devuelve el foco y conserva la posición de lectura; el indicador se mantiene al usar el teclado. El mapa ya dispone de carga diferida nativa.
+- Verificación local: `npm run check` sin diagnósticos, build de cuatro rutas y 4/4 casos Playwright focalizados. Inspección de fichas EN/ES en Chromium de escritorio y móvil emulado, incluidas pantallas de 320 px y orientación horizontal. El catálogo actual no contiene una ficha de solo fotografía.

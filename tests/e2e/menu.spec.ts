@@ -90,8 +90,7 @@ test('hero leads to the single full catalog on the same page', async ({ page }) 
     await expect(explore).toBeInViewport();
     await expect(page.getByRole('searchbox')).toHaveCount(1);
     await expect(page.locator('[data-menu-item]')).toHaveCount(18);
-    await expect(page.locator('.hero').getByRole('link', { name: en ? 'Visit us' : 'Visítanos', exact: true }))
-      .toHaveAttribute('href', '#visit');
+    await expect(page.locator('.hero').getByRole('link')).toHaveCount(1);
     await explore.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`${path}#menu`);
@@ -370,10 +369,14 @@ test('category anchors keep the full catalog and the navigation sticks only insi
   await expect.poll(async () => (await nav.boundingBox())!.y + (await nav.boundingBox())!.height).toBeLessThanOrEqual(0);
 });
 
-test('detail is modal, restores focus and distinguishes sample from unknown prices', async ({ page }, testInfo) => {
+test('detail restores focus and distinguishes keyboard from pointer dismissal', async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#menu');
   const trigger = page.getByRole('button', { name: 'View details: Traditional Tlayuda' });
+  const tlayuda = page.locator('[data-menu-item="traditional-tlayuda"]');
+  await trigger.scrollIntoViewIfNeeded();
   await trigger.focus();
+  const readingPosition = await page.evaluate(() => scrollY);
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Traditional Tlayuda' });
   await expect(dialog).toBeVisible();
@@ -382,6 +385,8 @@ test('detail is modal, restores focus and distinguishes sample from unknown pric
   await expect(dialog.getByRole('img')).toBeVisible();
   const close = dialog.getByRole('button', { name: 'Close details' });
   await expect(close).toBeFocused();
+  await expect(close).toHaveCSS('outline-style', 'solid');
+  await expect(close).toHaveCSS('border-top-width', '0px');
   await expect(dialog.getByRole('button')).toHaveCount(1);
   await expect(dialog.locator('input, select, form')).toHaveCount(0);
   expect(await page.locator('html').evaluate((element) => getComputedStyle(element).overflow)).toBe('hidden');
@@ -392,15 +397,75 @@ test('detail is modal, restores focus and distinguishes sample from unknown pric
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
+  await expect(tlayuda).toHaveCSS('outline-style', 'solid');
+  expect(await page.evaluate(() => scrollY)).toBe(readingPosition);
   expect(await page.locator('html').evaluate((element) => getComputedStyle(element).overflow)).not.toBe('hidden');
 
-  const taco = page.locator('[data-menu-item="taco"]');
-  await taco.getByRole('button', { name: 'View details: Taco', exact: true }).click();
-  const unpriced = page.getByRole('dialog', { name: 'Taco', exact: true });
-  await expect(unpriced).toContainText('Price to be confirmed');
-  await expect(unpriced.getByRole('img')).toHaveCount(0);
-  await unpriced.getByRole('button', { name: 'Close details' }).click();
-  await expect(unpriced).toBeHidden();
+  await expect(tlayuda.getByRole('button')).toHaveCount(1);
+  const thumbnail = tlayuda.getByRole('img');
+  await thumbnail.scrollIntoViewIfNeeded();
+  const photo = (await thumbnail.boundingBox())!;
+  const x = photo.x + photo.width / 2;
+  const y = photo.y + photo.height / 2;
+  const pointerReadingPosition = await page.evaluate(() => scrollY);
+  if (testInfo.project.name === 'chromium-mobile') await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
+  await expect(dialog).toBeVisible();
+  if (testInfo.project.name === 'chromium-mobile') await close.tap();
+  else await close.click();
+  await expect(trigger).toBeFocused();
+  await expect(tlayuda).toHaveCSS('outline-style', 'none');
+  expect(await page.evaluate(() => scrollY)).toBe(pointerReadingPosition);
+  await page.keyboard.press('Enter');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(tlayuda).toHaveCSS('outline-style', 'solid');
+});
+
+test('detail layouts expose useful content in both languages', async ({ page }, testInfo) => {
+  const mobile = testInfo.project.name === 'chromium-mobile';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize(mobile ? { width: 375, height: 667 } : { width: 1366, height: 768 });
+
+  for (const { path, lang } of routes) {
+    await page.goto(`${path}#menu`);
+    const taco = page.locator('[data-menu-item="taco"]');
+    await expect(taco.locator('button, [tabindex], svg')).toHaveCount(0);
+    await expect(taco).toContainText(lang === 'en' ? 'Price to be confirmed' : 'Precio por confirmar');
+
+    const dialog = page.getByRole('dialog');
+    const openDish = (id: string) => page.locator(`[data-menu-item="${id}"]`).getByRole('button').click();
+    await openDish('traditional-tlayuda');
+    const title = dialog.getByRole('heading', { level: 2 });
+    const price = dialog.getByText('$21.99', { exact: true });
+    const photo = dialog.getByRole('img');
+    await expect(title).toHaveText(lang === 'en' ? 'Traditional Tlayuda' : 'Tlayuda tradicional');
+    await expect(dialog).toContainText(lang === 'en' ? 'Sample price' : 'Precio de muestra');
+    expect((await price.boundingBox())!.y - (await title.boundingBox())!.y).toBeLessThan(100);
+    await expect(dialog.getByRole('figure')).toContainText('© N. Saum');
+    if (mobile) {
+      expect((await photo.boundingBox())!.y).toBeGreaterThan((await price.boundingBox())!.y);
+      expect((await photo.boundingBox())!.height).toBeLessThan(240);
+    } else {
+      expect((await photo.boundingBox())!.x).toBeLessThan((await title.boundingBox())!.x);
+    }
+
+    const sheet = dialog.getByRole('article');
+    expect(await sheet.evaluate((el) => el.scrollWidth)).toBe(await sheet.evaluate((el) => el.clientWidth));
+    await sheet.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    if (mobile) expect(await sheet.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await expect(dialog.getByRole('heading', { name: lang === 'en' ? 'Culinary context' : 'Contexto gastronómico' })).toBeInViewport();
+    const close = dialog.getByRole('button');
+    await expect(close).toBeInViewport();
+    await close.click();
+
+    await openDish('condesa-plate');
+    await expect(dialog).toHaveAccessibleName('Platillo Condesa');
+    await expect(dialog.getByRole('img')).toHaveCount(0);
+    await expect(dialog).toContainText(lang === 'en' ? 'Pending restaurant confirmation' : 'Pendiente de validación');
+    await close.click();
+  }
 });
 
 test.describe('without JavaScript', () => {

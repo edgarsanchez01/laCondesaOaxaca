@@ -1,6 +1,13 @@
 # Dirección de diseño — La Condesa de Oaxaca
 
-## B7 · Composición aprobada y refinamiento visual (vigente)
+## B6 · Oaxaca contemporáneo (vigente)
+
+- Las referencias de escritorio y móvil orientan la composición. La apertura separa texto y foto: crema con titular magenta, remate en cursiva y tlayuda luminosa a la derecha en escritorio. En móvil, texto y único CTA preceden a la foto de altura acotada; el remate cosido da paso a Nuestra Carta.
+- Paleta B6.1: crema `#FFF4E4` como fondo; magenta vibrante `#A81253` en cabecera, títulos principales y CTA móvil; naranja cempasúchil `#F58220` en el CTA de escritorio y acentos; ciruela `#562243` en el pie, el tono de fondo de Esencia, detalles de la carta y Visítanos, y el foco sobre crema. Los ornamentos conservan sus colores.
+- Cormorant Garamond, DM Sans y la marca existente se conservan. Los motivos originales de ave, flores y ramas se dibujan en SVG decorativo reutilizable; la carta conserva sus filas editoriales y cada fila abre el detalle mediante un único botón. Esencia conserva el mole y Visítanos mantiene el contacto y el mapa. Se conservan las dos fotos ilustrativas con sus créditos.
+- B6.2: dentro de la ficha, el nombre y la descripción llevan la lectura. Ingredientes, sabor y contexto usan encabezados breves en DM Sans y texto corrido. Un solo aviso identifica el contenido ilustrativo. Se conserva el diálogo dividido en escritorio con foto, el formato compacto sin foto y la hoja inferior con desplazamiento interno en móvil.
+
+## Registro histórico · B7 — Composición previa al refinamiento Oaxaca contemporáneo
 
 - Se mantiene la composición aprobada. La referencia de Instagram orienta la paleta, sin incorporarse como imagen: borgoña `#76243E` para las franjas y títulos, terracota `#D87532` para las acciones principales con texto café `#302321`, crema `#F7F1E5` para fondos y texto inverso y dorado `#C79B4B` para detalles ornamentales. Se conservan Cormorant Garamond y DM Sans.
 - Cabecera y pie borgoña con marca tipográfica, motivo botánico y navegación compacta. El enlace de idioma muestra EN en español y ES en inglés; preserva el ancla de navegación. La apertura conserva la tlayuda a sangre con texto a la izquierda. En móvil, el encuadre baja y las acciones se apilan.
